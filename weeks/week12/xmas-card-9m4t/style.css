@@ -279,7 +279,7 @@ body {
 .title { margin: calc(var(--k) * 20) 0 0; font-weight: 900; line-height: 1.08; letter-spacing: .03em; }
 .title .yr { display: block; font-size: calc(var(--k) * 92); color: var(--wine); letter-spacing: .01em; font-variant-numeric: lining-nums; }
 .title .tw { display: block; margin-top: calc(var(--k) * 6); font-size: calc(var(--k) * 62); }
-.sub { margin: calc(var(--k) * 24) 0 0; font-size: calc(var(--k) * 23); line-height: 1.5; font-weight: 500; color: var(--green); }
+.sub { text-wrap: balance; margin: calc(var(--k) * 24) 0 0; font-size: calc(var(--k) * 23); line-height: 1.5; font-weight: 500; color: var(--green); }
 .stars { display: block; width: calc(var(--k) * 132); height: calc(var(--k) * 22); margin-top: calc(var(--k) * 26); }
 .meta { margin: calc(var(--k) * 22) 0 0; font-size: calc(var(--k) * 15); letter-spacing: .08em; color: var(--ink-soft); }
 
@@ -550,4 +550,211 @@ body {
   .light { animation: none; opacity: .8; }
   .open-hint svg { animation: none; }
   .nav-btn { transition: none; }
+}
+
+/* ═════════════════ v2（2026-11-26）：紙的層次、光和雪、書本和桌面 ═════════════════ */
+
+/* 桌面：一盞檯燈從上面照下來，中間亮、四周暗。木紋（--wood）是 app.js 先用 canvas 算好的一張圖 */
+.stage {
+  background:
+    radial-gradient(ellipse 56% 60% at 50% 40%, rgba(255, 216, 156, .3), rgba(255, 200, 130, .1) 46%, transparent 74%),
+    radial-gradient(ellipse 108% 100% at 50% 44%, transparent 36%, rgba(8, 3, 0, .5) 76%, rgba(3, 1, 0, .86) 100%),
+    var(--wood, linear-gradient(#34200f, #34200f)) 0 0 / calc(var(--u) * 640) calc(var(--u) * 264),
+    #2f1c12;
+}
+
+/* 桌上的小東西：很低調，不蓋到書 */
+.prop { position: absolute; pointer-events: none; filter: drop-shadow(calc(var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * 4) rgba(0, 0, 0, .6)) brightness(.82); }
+.prop svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.prop-sprig { left: calc(var(--u) * -8); top: calc(var(--u) * 6); width: calc(var(--u) * 170); height: calc(var(--u) * 98); transform: rotate(-9deg); }
+.prop-star { right: calc(var(--u) * 20); top: calc(var(--u) * -6); width: calc(var(--u) * 58); height: calc(var(--u) * 64); transform: rotate(8deg); }
+
+/* 布面書皮：細細的經緯紋 */
+.board {
+  background:
+    linear-gradient(90deg, transparent calc(50% - var(--u) * 16), rgba(0, 0, 0, .34) 50%, transparent calc(50% + var(--u) * 16)),
+    repeating-linear-gradient(0deg, rgba(255, 235, 210, .06) 0 1px, rgba(0, 0, 0, .08) 1px 2px, transparent 2px 3px),
+    repeating-linear-gradient(90deg, rgba(255, 235, 210, .06) 0 1px, rgba(0, 0, 0, .08) 1px 2px, transparent 2px 3px),
+    var(--grain),
+    #6a1f2a;
+  box-shadow: inset 0 0 0 calc(var(--u) * 1.5) rgba(255, 220, 170, .14), inset 0 0 calc(var(--u) * 16) rgba(0, 0, 0, .4);
+}
+
+/* 兩側看得到一疊書頁的邊 */
+.stack {
+  position: absolute;
+  inset: calc(var(--u) * -1) calc(var(--u) * -7) calc(var(--u) * -1.5);
+  border-radius: calc(var(--u) * 5);
+  transform: translateZ(calc(var(--T) * -.5));
+  background:
+    linear-gradient(90deg,
+      #c5b48f 0, #f4ead4 calc(var(--u) * 1.4), #c5b48f calc(var(--u) * 2.8), #f4ead4 calc(var(--u) * 4.2), #c5b48f calc(var(--u) * 5.6), #efe3c8 calc(var(--u) * 7),
+      #efe3c8 calc(100% - var(--u) * 7), #c5b48f calc(100% - var(--u) * 5.6), #f4ead4 calc(100% - var(--u) * 4.2), #c5b48f calc(100% - var(--u) * 2.8), #f4ead4 calc(100% - var(--u) * 1.4), #c5b48f 100%);
+  box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 7) rgba(0, 0, 0, .45);
+}
+
+/* 書溝：紙往中間彎下去的弧度（最深的陰影在書溝，旁邊一道亮帶是紙鼓起來的地方） */
+.pg--L::after {
+  background:
+    linear-gradient(270deg, rgba(36, 18, 5, .56) 0, rgba(58, 30, 10, .3) 2.2%, rgba(58, 30, 10, .11) 6.5%, rgba(255, 248, 226, .16) 12.5%, rgba(255, 248, 226, 0) 23%),
+    linear-gradient(90deg, rgba(255, 255, 255, .22) 0, transparent 3%),
+    linear-gradient(180deg, rgba(255, 250, 235, .07), transparent 32%, rgba(40, 20, 5, .08));
+}
+.pg--R::after {
+  background:
+    linear-gradient(90deg, rgba(36, 18, 5, .56) 0, rgba(58, 30, 10, .3) 2.2%, rgba(58, 30, 10, .11) 6.5%, rgba(255, 248, 226, .16) 12.5%, rgba(255, 248, 226, 0) 23%),
+    linear-gradient(270deg, rgba(255, 255, 255, .22) 0, transparent 3%),
+    linear-gradient(180deg, rgba(255, 250, 235, .07), transparent 32%, rgba(40, 20, 5, .08));
+}
+
+/* 檯燈照在書頁上的光：書傾斜時這塊光會跟著滑一點（--tx、--ty 由 app.js 設） */
+.sheen { position: absolute; inset: 0; overflow: hidden; pointer-events: none; transform: translateZ(.25px); }
+.sheen i {
+  position: absolute;
+  inset: -18%;
+  transform: translate3d(calc(var(--tx, 0) * var(--u) * -10), calc(var(--ty, 0) * var(--u) * 12), 0);
+  will-change: transform;
+}
+.page-left .sheen i { background: radial-gradient(ellipse 72% 62% at 88% 36%, rgba(255, 244, 214, .2), rgba(255, 244, 214, .05) 52%, rgba(30, 14, 4, .12) 100%); }
+.page-right .sheen i { background: radial-gradient(ellipse 72% 62% at 12% 36%, rgba(255, 244, 214, .2), rgba(255, 244, 214, .05) 52%, rgba(30, 14, 4, .12) 100%); }
+
+/* 字：標題、日期、市集那一條 */
+.name { letter-spacing: .012em; }
+.dates { font-weight: 800; letter-spacing: .012em; }
+.dates .wd { font-weight: 500; }
+.facts > .f-market dd { letter-spacing: .02em; }
+.facts dt { font-weight: 500; }
+
+/* 每片紙落在書頁上的影子：短一點、柔一點（像貼著頁面的接觸陰影） */
+.shadow svg { filter: brightness(0) blur(calc(var(--u) * 6)); opacity: .22; }
+
+/* 前面那片紙落在後面這片紙上的投影 */
+.layer svg.caston { position: absolute; left: 0; top: 0; pointer-events: none; will-change: opacity; }
+
+/* 躺平的紙片：燈先關掉 */
+.layer.flat .light, .layer.flat .steam { visibility: hidden; }
+
+/* 小燈：慢慢地一明一暗，不閃 */
+@keyframes twinkle { 0%, 100% { opacity: .42; } 50% { opacity: 1; } }
+
+/* 主燈、窗戶照到地上的一點暖光 */
+.gglow {
+  position: absolute;
+  left: calc(var(--u) * (var(--x) + 8));
+  top: calc(var(--u) * var(--b));
+  width: calc(var(--u) * var(--s));
+  height: calc(var(--u) * var(--s) * .44);
+  margin: calc(var(--u) * var(--s) * -.12) 0 0 calc(var(--u) * var(--s) * -.5);
+  border-radius: 50%;
+  background: radial-gradient(ellipse closest-side, rgba(255, 204, 118, .46), rgba(255, 204, 118, .16) 55%, rgba(255, 204, 118, 0));
+  opacity: 0;
+}
+
+/* 熱紅酒的蒸氣：很慢地往上飄 */
+.steam {
+  position: absolute;
+  width: calc(var(--u) * 12);
+  height: calc(var(--u) * 12);
+  margin: calc(var(--u) * -6) 0 0 calc(var(--u) * -6);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 250, 240, .8), rgba(255, 250, 240, 0) 70%);
+  opacity: 0;
+  animation: steam 7s ease-in-out var(--dl, 0s) infinite;
+}
+@keyframes steam {
+  0% { transform: translate3d(0, 0, 0) scale(.6); opacity: 0; }
+  22% { opacity: .65; }
+  100% { transform: translate3d(calc(var(--u) * 5), calc(var(--u) * -30), 0) scale(1.7); opacity: 0; }
+}
+
+/* 飄雪：三片立著的透明平面，各有一張會重複的雪花圖慢慢往下移（只動 transform） */
+.snowp {
+  position: absolute;
+  left: calc(var(--u) * 12);
+  width: calc(var(--u) * 572);
+  top: calc(var(--u) * (var(--b) - var(--h)));
+  height: calc(var(--u) * var(--h));
+  transform-origin: 50% 100%;
+  transform: rotateX(-87deg);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity .25s;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 20%, #000 78%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 20%, #000 78%, transparent);
+}
+.pop[data-up="1"] .snowp { opacity: var(--o, .9); transition: opacity 1.6s; }
+.snows { position: absolute; inset: 0; animation: snowsway 13s ease-in-out var(--dl, 0s) infinite alternate; }
+.snowf {
+  position: absolute;
+  left: -6%;
+  width: 112%;
+  top: -100%;
+  height: 200%;
+  background-image: var(--snow);
+  background-size: var(--ts, 50%) 25%;
+  animation: snowfall var(--d, 30s) linear var(--dl, 0s) infinite;
+  will-change: transform;
+}
+@keyframes snowfall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 50%, 0); } }
+@keyframes snowsway { from { transform: translate3d(calc(var(--u) * -7), 0, 0); } to { transform: translate3d(calc(var(--u) * 7), 0, 0); } }
+
+/* 躺平的紙片印在翻動的那一頁上 */
+.ride { position: absolute; inset: 0; pointer-events: none; }
+.ride--img { background-size: 100% 100%; background-repeat: no-repeat; }
+.flatl {
+  position: absolute;
+  left: calc(var(--u) * (var(--x) + 8));
+  top: calc(var(--u) * (var(--b) - var(--h)));
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+  overflow: visible;
+}
+.keep { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+
+/* 頁碼旁邊的小提示 */
+.keyhint {
+  position: absolute;
+  right: calc(var(--u) * 26);
+  bottom: calc(var(--u) * 19);
+  margin: 0;
+  font-size: max(11px, calc(var(--u) * 12.5));
+  letter-spacing: .12em;
+  color: rgba(239, 226, 198, .46);
+}
+.keyhint kbd { display: inline-block; min-width: 1.5em; padding: 0 .25em; border: 1px solid rgba(239, 226, 198, .3); border-radius: 3px; font: inherit; text-align: center; letter-spacing: 0; }
+@media (hover: none) { .keyhint { display: none; } }
+
+/* 分頁不在前景：待機的小動作全部停住 */
+.stage.paused .light, .stage.paused .steam, .stage.paused .snows, .stage.paused .snowf, .stage.paused .open-hint svg { animation-play-state: paused; }
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .prop, .keyhint { display: none; }
+  .pg--R::after { background: linear-gradient(180deg, rgba(255, 250, 235, .07), transparent 32%, rgba(40, 20, 5, .08)); }
+  .page-right .sheen i { background: radial-gradient(ellipse 80% 66% at 50% 34%, rgba(255, 244, 214, .2), rgba(255, 244, 214, .05) 55%, rgba(30, 14, 4, .12) 100%); }
+  .board { background: repeating-linear-gradient(0deg, rgba(255, 235, 210, .06) 0 1px, rgba(0, 0, 0, .08) 1px 2px, transparent 2px 3px), repeating-linear-gradient(90deg, rgba(255, 235, 210, .06) 0 1px, rgba(0, 0, 0, .08) 1px 2px, transparent 2px 3px), var(--grain), #6a1f2a; }
+
+  /* 場景矮一點、文字緊一點，資料來源那一塊才不會被紙的下緣切掉 */
+  .scene3d { height: calc(var(--u) * 588); }
+  .book { margin-top: calc(var(--H) / -2 + var(--u) * 52); }
+  .sheet .pg { padding: calc(var(--k) * 22) calc(var(--k) * 32) calc(var(--k) * 16); }
+  .sheet .name { margin-top: calc(var(--k) * 8); font-size: calc(var(--k) * 41); }
+  .sheet .name--m { font-size: calc(var(--k) * 34); }
+  .sheet .name--s { font-size: calc(var(--k) * 27); }
+  .sheet .dates { margin-top: calc(var(--k) * 8); font-size: calc(var(--k) * 30); }
+  .sheet .facts { margin-top: calc(var(--k) * 10); }
+  .sheet .facts > div { padding: calc(var(--k) * 6) 0; font-size: calc(var(--k) * 21); }
+  .sheet .facts > .f-market { padding: calc(var(--k) * 7) calc(var(--k) * 10); font-size: calc(var(--k) * 22.5); }
+  .sheet .hl { margin-top: calc(var(--k) * 11); font-size: calc(var(--k) * 20); line-height: 1.42; }
+  .sheet .src { margin-top: calc(var(--k) * 10); padding-top: calc(var(--k) * 6); }
+  .sheet .src-head { margin-bottom: calc(var(--k) * 3); padding-bottom: calc(var(--k) * 3); }
+  .sheet .src-item + .src-item { margin-top: calc(var(--k) * 3); }
+  .sheet .src-item { display: flex; align-items: baseline; gap: .7em; }
+  .sheet .src-title { display: block; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sheet .src-host { flex: 0 0 auto; max-width: 42%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowp, .steam { display: none; }
+  .light { animation: none; opacity: .85; }
 }

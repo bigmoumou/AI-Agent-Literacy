@@ -18,7 +18,7 @@
   const N_SEG = 10;           // 翻動的那一頁切成幾條（和 style.css 的 --n 一樣）
   const STAND = 87;           // 紙片立起來的角度
   const BEND = 42;            // 翻頁時紙的彎曲量（度）
-  const SH_LEN = 0.36;        // 影子長度（紙片高度的幾倍）
+  const SH_LEN = 0.24;        // 影子長度（紙片高度的幾倍）
   const SH_SKEW = 24;         // 影子往右斜的角度
   const TIME = { fold: 330, foldGap: 55, flip: 900, rise: 640, riseGap: 120, fade: 240, first: 300 };
   const MOBILE_Q = '(max-width: 760px), (max-aspect-ratio: 1/1)';
@@ -91,14 +91,19 @@
   }
   const edgeOf = (c) => mix(c, '#fff8e6', 0.55);
 
-  // 一片色紙：平塗＋邊緣一圈淺色（紙的厚度）＋貼在別片紙上時的小影子
+  // 一片色紙：平塗（同色的紙每片有一點點色差）＋上緣、左緣一條細亮邊（紙的厚度）＋貼在別片紙上時右下的小影子
+  let jr = rng(7);
+  const jit = (c) => { const t = (jr() - 0.5) * 0.11; return t > 0 ? mix(c, '#fff3d6', t) : mix(c, '#140a0c', -t); };
   function pc(d, fill, o) {
     o = o || {};
     const rule = o.evenodd ? ' fill-rule="evenodd"' : '';
+    const paper = o.edge !== false && !o.edgeColor;
+    const col = paper && !o.exact ? jit(fill) : fill;
     let s = '';
-    if (o.sh !== false) s += `<path d="${d}" fill="#170c06" opacity=".24" transform="translate(${o.dx == null ? 1.4 : o.dx} ${o.dy == null ? 2.2 : o.dy})"${rule}/>`;
-    s += `<path d="${d}" fill="${fill}"${rule}`;
-    if (o.edge !== false) s += ` stroke="${o.edgeColor || edgeOf(fill)}" stroke-width="${o.sw || 2}" stroke-linejoin="round" paint-order="stroke"`;
+    if (o.sh !== false) s += `<path d="${d}" fill="#170c06" opacity=".26" transform="translate(${o.dx == null ? 1.4 : o.dx} ${o.dy == null ? 2.2 : o.dy})"${rule}/>`;
+    if (paper) s += `<path d="${d}" fill="${edgeOf(col)}" transform="translate(-0.9 -1.2)"${rule}/>`;
+    s += `<path d="${d}" fill="${col}"${rule}`;
+    if (o.edgeColor) s += ` stroke="${o.edgeColor}" stroke-width="${o.sw || 2}" stroke-linejoin="round" paint-order="stroke"`;
     return s + '/>';
   }
   const ln = (d, color, w) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -180,7 +185,7 @@
   }
 
   // 一棵大聖誕樹（設計尺寸 300×350）
-  function treeArt(r) {
+  function treeArt(r, o) {
     const w = 300, h = 350, cx = 150, lights = [];
     let s = pc(R(cx - 13, 296, 26, 34), K.wood)
       + pc(poly([[cx - 34, 322], [cx + 34, 322], [cx + 27, 350], [cx - 27, 350]]), K.wine)
@@ -203,6 +208,7 @@
       }
       for (let i = 1; i < n; i++) if (r() < 0.45) lights.push({ x: cx + hw - st * i, y: bot + 1, s: 15 });
     }
+    if (o && o.notes) [[118, 112, K.gold2], [176, 168, K.cream], [104, 226, K.cream], [196, 262, K.gold2], [150, 196, K.gold2]].forEach((n) => { s += note(n[0], n[1], 1.25, n[2]); });
     s += pc(star(cx, 30, 24, 10.5, 5), K.gold2);
     lights.push({ x: cx, y: 30, s: 34 });
     return { vw: w, vh: h, art: s, lights };
@@ -211,7 +217,7 @@
   // 夜空拱形背板（設計尺寸 500×300）
   function skyArt(r) {
     const w = 500, h = 300, lights = [];
-    let s = pc(`M0 ${h}V150Q0 0 250 0Q500 0 500 150V${h}Z`, K.night, { sh: false });
+    let s = pc(`M0 ${h}V150Q0 0 250 0Q500 0 500 150V${h}Z`, K.night, { sh: false, exact: true });
     const mx = r() < 0.5 ? 118 + r() * 30 : 352 + r() * 30, my = 84 + r() * 16;
     s += pc(C(mx, my, 27), K.gold2, { sh: false }) + pc(C(mx + 12, my - 7, 23), K.night, { sh: false, edge: false });
     let placed = 0, guard = 0;
@@ -227,7 +233,7 @@
     }
     s += pc(`M0 ${h}V252Q120 196 250 236T500 220V${h}Z`, K.blue, { sh: false });
     s += pc(`M0 ${h}V262Q70 232 150 250T300 252T420 240T500 258V${h}Z`, mix(K.night, '#05070d', 0.3), { dy: -1.5 });
-    return { vw: w, vh: h, art: s, lights };
+    return { vw: w, vh: h, art: s, lights, glows: [{ x: mx - 4, y: my, r: 70, moon: true }] };
   }
 
   // 最前面的一小排（雪堆和小樹），可以放在任何場景最前面
@@ -294,7 +300,8 @@
     },
 
     // 遠景樹林＋中景一排尖頂木屋攤位＋前景掛燈串
-    market(r) {
+    market(r, opt) {
+      opt = opt || {};
       const layers = [];
       {
         const w = 536, h = 250;
@@ -309,25 +316,28 @@
         const w = 524, h = 236, bt = 112;
         const roofs = [K.wine, K.green, K.blue], o = Math.floor(r() * 3);
         let s = '';
-        const lights = [];
+        const lights = [], steam = [];
         for (let i = 0; i < 3; i++) {
           const x = 8 + i * 176, sw = 156, cx = x + sw / 2, apex = 18 + r() * 26, roof = roofs[(i + o) % 3], bx = x + 12, bw = sw - 24;
           s += pc(R(bx, bt, bw, h - bt), K.wood2);
           for (let j = 1; j < 5; j++) s += ln(`M${f(bx + bw * j / 5)} ${bt + 82}V${h - 4}`, mix(K.wood2, '#3a2010', 0.4), 1.3);
           s += pc(R(bx + 10, bt + 22, bw - 20, 46, 2), K.gold2, { sh: false, edgeColor: mix(K.wood, '#000000', 0.25) });
           const goods = [K.red, K.green2, K.wine, K.cream, K.blue2];
-          for (let j = 0; j < 5; j++) { const gh = 11 + r() * 13; s += pc(R(bx + 17 + j * (bw - 44) / 4, bt + 68 - gh, 10, gh, 2), pick(r, goods), { sh: false, edge: false }); }
+          const kind = (opt.goods || [])[i];
+          let gs = '';
+          for (let j = 0; j < 5; j++) { const gh = 11 + r() * 13; gs += pc(R(bx + 17 + j * (bw - 44) / 4, bt + 68 - gh, 10, gh, 2), pick(r, goods), { sh: false, edge: false }); }
+          s += kind ? stallGoods(kind, bx, bw, bt, cx, steam) : gs;
           s += pc(R(bx - 5, bt + 66, bw + 10, 10, 2), K.wood);
           const n = 6, aw = (bw + 12) / n;
           for (let j = 0; j < n; j++) s += pc(`M${f(bx - 6 + j * aw)} ${bt + 4}h${f(aw)}v9a${f(aw / 2)} ${f(aw / 2)} 0 0 1 ${f(-aw)} 0Z`, j % 2 ? K.cream : roof, { sh: false });
           s += pc(poly([[x - 4, bt + 8], [cx, apex], [x + sw + 4, bt + 8]]), roof, { dy: 3 });
           s += pc(poly([[x - 9, bt + 9], [cx, apex - 6], [x + sw + 9, bt + 9], [x + sw - 7, bt + 9], [cx, apex + 9], [x + 7, bt + 9]]), K.snow, { sh: false });
           const sy = apex + (bt - apex) * 0.63;
-          s += pc(C(cx, sy, 12.5), K.cream, { dx: 0.8, dy: 1.3 }) + pc(star(cx, sy, 8.4, 3.5, 5), K.gold, { sh: false, edge: false });
+          s += pc(C(cx, sy, 12.5), K.cream, { dx: 0.8, dy: 1.3 }) + (kind ? stallSign(kind, cx, sy) : pc(star(cx, sy, 8.4, 3.5, 5), K.gold, { sh: false, edge: false }));
           lights.push({ x: cx, y: bt + 44, s: 46 });
         }
         s += pc(R(0, h - 8, w, 8), K.snow, { sh: false });
-        layers.push({ x: 28, b: 325, w, h, vw: w, vh: h, art: s, lights });
+        layers.push({ x: 28, b: 325, w, h, vw: w, vh: h, art: s, lights, steam });
       }
       {
         const w = 540, h = 330, lights = [];
@@ -366,7 +376,7 @@
       const layers = [];
       {
         const t = skyArt(r);
-        layers.push({ x: 46, b: 144, w: 488, h: 280, vw: t.vw, vh: t.vh, art: t.art, lights: t.lights });
+        layers.push({ x: 46, b: 144, w: 488, h: 280, vw: t.vw, vh: t.vh, art: t.art, lights: t.lights, glows: t.glows });
       }
       {
         const w = 400, h = 320, lights = [];
@@ -384,8 +394,8 @@
         s += pc(C(89, 214, 12.5), K.cream, { sh: false, edgeColor: K.wood }) + ln('M89 214V206M89 214H95', K.ink, 1.6);
         s += pc(archD(79, 290, 20, 36), K.gold2, { sh: false, edgeColor: K.wood });
         // 主殿
-        s += pc(R(126, 178, 194, 142), K.wall, { dy: 3 });
-        s += pc(poly([[122, 182], [223, 94], [324, 182]]), K.wall, { sh: false });
+        s += pc(R(126, 178, 194, 142), K.wall, { dy: 3, exact: true });
+        s += pc(poly([[122, 182], [223, 94], [324, 182]]), K.wall, { sh: false, exact: true });
         s += pc(poly([[112, 186], [223, 84], [334, 186], [318, 186], [223, 101], [128, 186]]), roof, { dy: 3 });
         s += pc(poly([[223, 78], [252, 108], [240, 104], [223, 92], [206, 104], [194, 108]]), K.snow, { sh: false });
         s += pc(C(223, 150, 20), K.gold2, { sh: false, edgeColor: K.wood }) + ln('M223 130V170M203 150H243M209 136L237 164M237 136L209 164', mix(roof, '#000000', 0.1), 1.6);
@@ -626,21 +636,211 @@
       return { layers, ground: 'stone' };
     },
 
-    // 封面：夜空＋小聖誕樹＋禮物
+    // 封面：夜空＋一張立起來的雙北小地圖（每個活動一面小旗子）＋小聖誕樹和禮物
     cover(r) {
       const layers = [];
       const sky = skyArt(r);
-      layers.push({ x: 110, b: 232, w: 360, h: 216, vw: sky.vw, vh: sky.vh, art: sky.art, lights: sky.lights });
-      const t = treeArt(r);
-      layers.push({ x: 180, b: 392, w: 220, h: 257, vw: t.vw, vh: t.vh, art: t.art, lights: t.lights });
+      layers.push({ x: 96, b: 204, w: 388, h: 232, vw: sky.vw, vh: sky.vh, art: sky.art, lights: sky.lights, glows: sky.glows });
       {
-        const w = 360, h = 84;
-        let s = gift(34, h - 10, 50, 44, K.red, K.gold2) + gift(90, h - 10, 36, 28, K.green2, K.cream)
-          + gift(238, h - 10, 34, 30, K.gold, K.wine) + gift(278, h - 10, 48, 50, K.blue2, K.cream);
-        s += pc(`M0 ${h}V${h - 11}Q50 ${h - 20} 100 ${h - 11}T200 ${h - 12}T300 ${h - 10}T${w} ${h - 12}V${h}Z`, K.snow, { sh: false });
-        layers.push({ x: 110, b: 486, w, h, vw: w, vh: h, art: s, lights: [] });
+        const w = 400, h = 250;
+        let s = pc('M22 104C24 46 92 22 150 30C204 10 268 22 308 52C356 62 384 112 368 156C366 206 312 236 250 230C196 248 122 244 84 218C38 208 16 158 22 104Z', '#c6d6bb', { dy: 3 });
+        s += pc('M156 74C196 54 258 62 278 102C292 144 258 176 220 178C184 184 152 166 142 132C136 108 140 86 156 74Z', K.cream, { dx: 0.8, dy: 1.3 });
+        s += ln('M58 58C96 92 122 118 140 134C152 152 150 186 118 216', K.sky, 5.5) + ln('M140 134C170 150 214 190 262 196', K.sky, 3.2);
+        const pins = { yuanshan: [196, 92, K.green2, '圓山'], newtaipei: [100, 168, K.red, '板橋'], daan: [196, 152, K.wine, '大安'], xinyi: [246, 134, K.gold, '信義'], tmc: [314, 112, K.blue, '南港'] };
+        const ids = MARKETS.map((m) => m.id), known = ids.filter((id) => pins[id]);
+        (known.length ? known : Object.keys(pins)).forEach((id) => {
+          const p = pins[id], x = p[0], y = p[1], no = ids.indexOf(id) + 1;
+          s += pc(C(x, y, 3.6), K.ink, { sh: false, edge: false }) + ln(`M${x} ${y}V${y - 35}`, K.ink, 2)
+            + pc(poly([[x + 1, y - 36], [x + 27, y - 28.5], [x + 1, y - 21]]), p[2], { dx: 0.8, dy: 1.3 })
+            + (no ? `<text x="${x + 8.5}" y="${y - 24.6}" font-size="10" font-weight="700" fill="${K.snow}" text-anchor="middle" style="font-family:inherit">${no}</text>` : '')
+            + `<text x="${x + (id === 'xinyi' ? 8 : -3)}" y="${y + 16}" font-size="12.5" font-weight="700" fill="${K.ink}" text-anchor="middle" style="font-family:inherit">${p[3]}</text>`;
+        });
+        s += pc(star(338, 196, 12, 4.4, 4), K.gold, { sh: false }) + `<text x="338" y="178" font-size="10" font-weight="700" fill="${K.ink}" text-anchor="middle" style="font-family:inherit">北</text>`;
+        layers.push({ x: 90, b: 372, w: 400, h: 250, vw: w, vh: h, art: s, lights: [] });
+      }
+      const t = treeArt(r);
+      layers.push({ x: 70, b: 474, w: 138, h: 161, vw: t.vw, vh: t.vh, art: t.art, lights: t.lights });
+      {
+        const w = 300, h = 84;
+        let s = gift(24, h - 10, 46, 40, K.red, K.gold2) + gift(76, h - 10, 34, 26, K.green2, K.cream)
+          + gift(196, h - 10, 32, 28, K.gold, K.wine) + gift(234, h - 10, 44, 46, K.blue2, K.cream);
+        s += pc(`M0 ${h}V${h - 11}Q50 ${h - 20} 100 ${h - 11}T200 ${h - 12}T${w} ${h - 12}V${h}Z`, K.snow, { sh: false });
+        layers.push({ x: 214, b: 500, w, h, vw: w, vh: h, art: s, lights: [] });
       }
       return { layers, ground: 'cover' };
+    }
+  };
+
+  // ───────────────────────── 五個活動各自的細節（用 id 對應；scene 的值不變） ─────────────────────────
+
+  const note = (x, y, k, col) => pc(C(x, y, 4.4 * k), col, { sh: false, edge: false }) + ln(`M${f(x + 3.8 * k)} ${f(y)}V${f(y - 16 * k)}q${f(7 * k)} ${f(2 * k)} ${f(7 * k)} ${f(9 * k)}`, col, 2.2 * k);
+  const pretzel = (x, y, k) => ln(`M${f(x - 7 * k)} ${f(y + 6 * k)}C${f(x - 15 * k)} ${f(y - 6 * k)} ${f(x - 2 * k)} ${f(y - 11 * k)} ${f(x)} ${f(y - 1 * k)}C${f(x + 2 * k)} ${f(y - 11 * k)} ${f(x + 15 * k)} ${f(y - 6 * k)} ${f(x + 7 * k)} ${f(y + 6 * k)}M${f(x - 7 * k)} ${f(y + 6 * k)}L${f(x + 5 * k)} ${f(y - 3 * k)}M${f(x + 7 * k)} ${f(y + 6 * k)}L${f(x - 5 * k)} ${f(y - 3 * k)}`, '#9a5a2a', f(2.6 * k));
+  const heart = (x, y, k, col) => pc(`M${f(x)} ${f(y + 8 * k)}c${f(-12 * k)} ${f(-9 * k)} ${f(-7 * k)} ${f(-19 * k)} 0 ${f(-11 * k)}c${f(7 * k)} ${f(-8 * k)} ${f(12 * k)} ${f(2 * k)} 0 ${f(11 * k)}Z`, col, { sh: false, edgeColor: K.cream, sw: 1.6 });
+
+  // 攤位上賣的東西：扭結麵包、熱紅酒、薑餅愛心
+  function stallGoods(kind, bx, bw, bt, cx, steam) {
+    let s = '';
+    if (kind === 'pretzel') {
+      s += ln(`M${bx + 14} ${bt + 28}H${bx + bw - 14}`, K.wood, 1.6);
+      for (let j = 0; j < 3; j++) { const x = bx + 30 + j * (bw - 60) / 2; s += ln(`M${f(x)} ${bt + 28}V${bt + 33}`, K.wood, 1.2) + pretzel(x, bt + 45, 1.35); }
+      for (let j = 0; j < 3; j++) s += pc(R(bx + 24 + j * 32, bt + 59, 22, 8, 4), '#c98a4a', { sh: false, edge: false });
+    } else if (kind === 'wine') {
+      s += pc(R(cx - 46, bt + 34, 38, 32, 5), K.slate, { sh: false, edge: false }) + pc(R(cx - 50, bt + 30, 46, 6, 3), mix(K.slate, '#ffffff', 0.25), { sh: false, edge: false });
+      for (let j = 0; j < 3; j++) { const x = cx + 2 + j * 19; s += pc(R(x, bt + 47, 12.5, 19, 2), j % 2 ? K.wine : K.red, { sh: false, edge: false }) + ln(`M${f(x + 12.5)} ${bt + 51}q7 4.5 0 10`, K.wine, 1.8); }
+      steam.push({ x: cx - 27, y: bt + 26 }, { x: cx + 27, y: bt + 42 });
+    } else {
+      s += ln(`M${bx + 14} ${bt + 28}Q${cx} ${bt + 36} ${bx + bw - 14} ${bt + 28}`, K.wood, 1.4);
+      for (let j = 0; j < 4; j++) { const x = bx + 26 + j * (bw - 52) / 3; s += heart(x, bt + 41 + (j % 2 ? 3 : 0), 1.3, j % 2 ? K.red : '#b06a3a'); }
+      for (let j = 0; j < 4; j++) s += pc(C(bx + 30 + j * 24, bt + 61, 5), [K.gold2, K.red, K.cream, K.green3][j], { sh: false, edge: false });
+    }
+    return s;
+  }
+  function stallSign(kind, cx, sy) {
+    if (kind === 'pretzel') return pretzel(cx, sy + 1, 0.78);
+    if (kind === 'wine') return pc(R(cx - 5.5, sy - 5, 9, 11, 2), K.wine, { sh: false, edge: false }) + ln(`M${f(cx + 3.5)} ${f(sy - 2)}q5 2.5 0 6`, K.wine, 1.6);
+    return heart(cx, sy - 1, 0.62, K.red);
+  }
+
+  // 一節一節往上張開的高塔剪影
+  function towerD(cx, base, k) {
+    const right = [], left = [];
+    let y = base;
+    const add = (hw) => { right.push([cx + hw * k, y]); left.unshift([cx - hw * k, y]); };
+    add(17); y -= 46 * k; add(13);
+    for (let i = 0; i < 8; i++) { add(11.5); y -= 15 * k; add(14.5); }
+    add(9); y -= 10 * k; add(7); add(4); y -= 12 * k; add(3); add(1.2); y -= 30 * k; add(0.8);
+    return poly(right.concat(left));
+  }
+
+  // 信義區的高樓（遠景）
+  function cityFar(r) {
+    const w = 536, h = 282;
+    const back = skyline(r, w, h, 84, 166, 26, 46);
+    let s = pc(back.d, K.blue2, { sh: false });
+    const tx = 170 + r() * 200;
+    s += pc(towerD(tx, h, 1.24), mix(K.blue, K.night, 0.3), { dy: 3 });
+    for (let i = 0; i < 8; i++) s += `<rect x="${f(tx - 5)}" y="${f(h - 46 * 1.24 - (i + 0.62) * 15 * 1.24)}" width="10" height="2.4" fill="${K.gold2}" opacity=".85"/>`;
+    const front = skyline(r, w, h, 44, 110, 30, 60);
+    s += pc(front.d, K.night, { dy: 3 });
+    front.b.forEach((b) => {
+      for (let yy = h - b.h + 18; yy < h - 12; yy += 13) for (let xx = b.x + 7; xx < b.x + b.w - 9; xx += 10) {
+        if (r() < 0.3) s += `<rect x="${f(xx)}" y="${f(yy)}" width="4.6" height="6.2" fill="${K.gold2}"/>`;
+      }
+    });
+    return { x: 22, b: 140, w, h, vw: w, vh: h, art: s, lights: [{ x: tx, y: h - 268, s: 15 }] };
+  }
+
+  // 巨型熱氣球主燈（設計尺寸 250×330）
+  function balloonArt(r) {
+    const w = 250, h = 330, cx = 125, lights = [];
+    const cols = pick(r, [[K.wine, K.gold2, K.cream], [K.red, K.cream, K.gold2], [K.blue, K.gold2, K.cream]]);
+    let s = pc(R(88, 312, 74, 18, 3), K.cream)
+      + ln('M100 258L110 288M150 258L140 288M118 258L120 288M132 258L130 288', K.ink, 1.4)
+      + pc(R(107, 286, 36, 28, 3), K.wood2) + ln('M108 296H142M108 305H142', mix(K.wood2, '#3a2010', 0.4), 1.2)
+      + pc('M125 6C52 6 10 62 10 122C10 182 66 226 98 258L152 258C184 226 240 182 240 122C240 62 198 6 125 6Z', cols[0], { dy: 3.4 })
+      + pc('M125 6C92 40 84 190 112 258L138 258C166 190 158 40 125 6Z', cols[1], { sh: false })
+      + pc('M125 6C70 30 36 110 50 168C58 202 80 236 98 258L104 258C70 190 66 70 125 6Z', cols[2], { sh: false })
+      + pc('M125 6C180 30 214 110 200 168C192 202 170 236 152 258L146 258C180 190 184 70 125 6Z', cols[2], { sh: false })
+      + pc('M95 250H155L151 263H99Z', K.green, { sh: false });
+    const p0 = [13, 138], p1 = [125, 186], p2 = [237, 138];
+    s += ln(`M${p0[0]} ${p0[1]}Q${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]}`, K.green, 3);
+    for (let i = 1; i < 12; i++) {
+      const q = quad(p0, p1, p2, i / 12);
+      s += pc(C(q[0], q[1] + 1, 5.4), [K.gold2, K.red, K.cream][i % 3], { dx: 0.8, dy: 1.3 });
+      if (i % 3 === 0) lights.push({ x: q[0], y: q[1] + 1, s: 19 });
+    }
+    s += pc(star(cx, 96, 20, 8.6, 5), K.gold2, { dx: 0.8, dy: 1.3 });
+    lights.push({ x: cx, y: 274, s: 30 }, { x: cx, y: 96, s: 42 });
+    return { vw: w, vh: h, art: s, lights, glows: [{ x: cx, y: 150, r: 150 }] };
+  }
+
+  // 戶外舞台（設計尺寸 330×300）
+  function stageArt(r) {
+    const w = 330, h = 300, lights = [];
+    let s = pc(R(34, 58, 262, 156, 4), K.blue, { dy: 3 });
+    [[70, 96, K.gold2], [118, 132, K.cream], [226, 100, K.cream], [258, 142, K.gold2]].forEach((n) => { s += note(n[0], n[1], 1.5, n[2]); });
+    s += pc(star(165, 104, 15, 6, 5), K.gold2, { sh: false });
+    [86, 165, 244].forEach((x) => { s += `<path d="M${x} 46L${x - 34} 236H${x + 34}Z" fill="#fff1c4" opacity=".13"/>`; });
+    s += pc(R(16, 40, 13, 200, 2), K.ink) + pc(R(301, 40, 13, 200, 2), K.ink);
+    for (let y = 58; y < 230; y += 22) s += ln(`M17 ${y}L28 ${y + 11}M303 ${y}L313 ${y + 11}`, mix(K.ink, '#ffffff', 0.3), 1.2);
+    s += pc('M6 40Q165 -24 324 40V48H6Z', K.wine, { dy: 3 }) + pc(R(6, 40, 318, 11, 3), K.ink, { sh: false });
+    [86, 165, 244].forEach((x) => { s += pc(R(x - 8, 49, 16, 9, 2), K.ink, { sh: false, edge: false }) + pc(C(x, 60, 6.5), K.gold2, { dx: 0.8, dy: 1.3 }); lights.push({ x, y: 60, s: 26 }); });
+    s += pc(R(38, 190, 28, 46, 2), K.ink) + pc(C(52, 203, 7), K.slate, { sh: false, edge: false }) + pc(C(52, 222, 9), K.slate, { sh: false, edge: false });
+    s += pc(R(264, 190, 28, 46, 2), K.ink) + pc(C(278, 203, 7), K.slate, { sh: false, edge: false }) + pc(C(278, 222, 9), K.slate, { sh: false, edge: false });
+    const coats = [K.wine, K.green, K.plum, K.blue2], o = Math.floor(r() * 4);
+    s += person(132, 238, 64, coats[o], K.gold2) + ln('M146 238V196M142 196H150', K.ink, 1.8);
+    s += person(200, 238, 66, coats[(o + 1) % 4], K.cream) + pc(C(208, 212, 8), K.wood2, { sh: false }) + ln('M212 208L228 192', K.wood, 3);
+    s += pc(R(8, 236, 314, 14, 3), K.slate) + pc(R(14, 250, 302, 50), mix(K.slate, '#000000', 0.3), { sh: false });
+    for (let x = 30; x < 310; x += 28) s += ln(`M${x} 256V296`, mix(K.slate, '#ffffff', 0.12), 1.4);
+    return { vw: w, vh: h, art: s, lights };
+  }
+
+  // 公園裡掛了燈的樹（前景）
+  function parkFront(r) {
+    const w = 540, h = 250, lights = [];
+    let s = '';
+    const tree = (cx, rad) => {
+      const base = h - 8, cy = base - 78 - rad * 0.55;
+      s += pc(poly([[cx - 8, base], [cx - 6, cy + 10], [cx - 22, cy - 10], [cx - 17, cy - 13], [cx - 3, cy], [cx, cy - 20], [cx + 5, cy - 20], [cx + 5, cy + 2], [cx + 20, cy - 12], [cx + 24, cy - 8], [cx + 8, cy + 12], [cx + 9, base]]), K.wood);
+      s += pc(C(cx - rad * 0.52, cy + 4, rad * 0.62), K.green) + pc(C(cx + rad * 0.52, cy + 8, rad * 0.6), K.green)
+        + pc(C(cx, cy - rad * 0.38, rad * 0.72), K.green2) + pc(C(cx + 2, cy + rad * 0.2, rad * 0.56), K.green2, { sh: false });
+      for (let i = 0; i < 11; i++) {
+        const a = r() * Math.PI * 2, d = Math.sqrt(r()) * rad * 0.86, x = cx + d * Math.cos(a), y = cy - rad * 0.1 + d * Math.sin(a) * 0.82;
+        s += `<circle cx="${f(x)}" cy="${f(y)}" r="${i % 3 ? 2.6 : 3.4}" fill="${i % 4 ? K.gold2 : K.cream}"/>`;
+        if (i % 4 === 0) lights.push({ x, y, s: 17 });
+      }
+      return cy;
+    };
+    const y1 = tree(84, 66), y2 = tree(458, 62);
+    const p0 = [128, y1 + 6], p2 = [416, y2 + 8], p1 = [272, Math.max(y1, y2) + 74];
+    s += ln(`M${p0[0]} ${f(p0[1])}Q${p1[0]} ${f(p1[1])} ${p2[0]} ${f(p2[1])}`, K.green, 2.4);
+    for (let i = 1; i < 12; i++) {
+      const q = quad(p0, p1, p2, i / 12);
+      s += pc(C(q[0], q[1] + 7, 5.4), [K.gold2, K.red, K.cream][i % 3], { dx: 0.8, dy: 1.3 });
+      if (i % 3 === 0) lights.push({ x: q[0], y: q[1] + 7, s: 19 });
+    }
+    const coats = [K.plum, K.night, K.wine, K.green], o = Math.floor(r() * 4), px = 176 + r() * 30;
+    s += person(px, h - 9, 86, coats[o], K.gold2) + person(px + 28, h - 9, 56, coats[(o + 1) % 4], K.red) + person(360 + r() * 20, h - 9, 90, coats[(o + 2) % 4], K.cream);
+    s += pc(R(250, h - 44, 54, 6, 2), K.wood2) + pc(R(254, h - 38, 5, 30), K.wood, { sh: false }) + pc(R(295, h - 38, 5, 30), K.wood, { sh: false });
+    s += pc(`M0 ${h}V${h - 11}Q60 ${h - 19} 135 ${h - 10}T270 ${h - 9}T405 ${h - 10}T${w} ${h - 12}V${h}Z`, K.snow, { sh: false });
+    return { x: 20, b: 484, w, h, vw: w, vh: h, art: s, lights };
+  }
+
+  const BY_ID = {
+    // 新北：巨型熱氣球主燈＋廣場上的聖誕樹
+    newtaipei(r) {
+      const sc = SCENES.tree(r), b = balloonArt(r), t = treeArt(r);
+      sc.layers.splice(1, 1,
+        { x: 34, b: 338, w: 250, h: 330, vw: b.vw, vh: b.vh, art: b.art, lights: b.lights, glows: b.glows },
+        { x: 318, b: 402, w: 216, h: 252, vw: t.vw, vh: t.vh, art: t.art, lights: t.lights });
+      return sc;
+    },
+    // 信義：歐洲市集的木屋，背景是信義區的高樓
+    xinyi(r) {
+      const sc = SCENES.market(r, { goods: ['heart', '', 'pretzel'] });
+      sc.layers[0] = cityFar(r);
+      return sc;
+    },
+    // 大安：公園的樹掛燈，一座小教堂
+    daan(r) {
+      const sc = SCENES.church(r);
+      sc.layers[2] = parkFront(r);
+      return sc;
+    },
+    // 圓山：德國市集的木屋，有扭結麵包和熱紅酒
+    yuanshan(r) { return SCENES.market(r, { goods: ['pretzel', 'wine', 'heart'] }); },
+    // 北流：戶外舞台和掛了音符的聖誕樹
+    tmc(r) {
+      const sc = SCENES.tree(r), st = stageArt(r), t = treeArt(r, { notes: true });
+      const w = 530, h = 150, coats = [K.plum, K.night, K.wine, K.green, K.blue2];
+      let s = '';
+      for (let i = 0; i < 7; i++) s += person(52 + i * 66 + (r() - 0.5) * 22, h - 10, 70 + r() * 26, coats[Math.floor(r() * 5)], [K.gold2, K.red, K.cream][i % 3]);
+      s += pc(`M0 ${h}V${h - 13}Q60 ${h - 24} 132 ${h - 14}T265 ${h - 13}T398 ${h - 16}T${w} ${h - 12}V${h}Z`, K.snow, { sh: false });
+      sc.layers.splice(1, 2,
+        { x: 14, b: 334, w: 330, h: 300, vw: st.vw, vh: st.vh, art: st.art, lights: st.lights },
+        { x: 352, b: 392, w: 206, h: 240, vw: t.vw, vh: t.vh, art: t.art, lights: t.lights },
+        { x: 25, b: 498, w, h, vw: w, vh: h, art: s, lights: [] });
+      return sc;
     }
   };
 
@@ -681,7 +881,7 @@
     const src = (o) => (o && typeof o === 'object' ? { title: String(o.title || '').trim(), url: safeUrl(o.url) } : { title: '', url: '' });
     const str = (v) => String(v == null ? '' : v).trim();
     return {
-      id: str(m.id) || 'market-' + (i + 1), name: str(m.name) || '（未命名）', city: str(m.city), venue: str(m.venue),
+      id: str(m.id) || 'market-' + (i + 1), short: str(m.short), name: str(m.name) || '（未命名）', city: str(m.city), venue: str(m.venue),
       start: str(m.start), end: str(m.end), hours: str(m.hours), fee: str(m.fee), market: str(m.market), highlight: str(m.highlight),
       scene: SCENES[m.scene] && m.scene !== 'cover' ? m.scene : 'tree',
       source: src(m.source), source2: src(m.source2), checked: str(m.checked), confidence: str(m.confidence) || 'confirmed'
@@ -697,7 +897,8 @@
     if (!sceneCache[i]) {
       const m = MARKETS[i - 1];
       const seed = kind === 'cover' ? hashStr('cover-2026') : hashStr(m.id + '|' + m.scene);
-      const sc = SCENES[kind === 'cover' ? 'cover' : m.scene](rng(seed));
+      jr = rng(seed ^ 0x2545f491);
+      const sc = (kind === 'cover' ? SCENES.cover : (BY_ID[m.id] || SCENES[m.scene]))(rng(seed));
       const lr = rng(seed ^ 0x9e3779b9);
       sc.layers.forEach((L) => L.lights.forEach((l) => { l.d = f(3.6 + lr() * 2.6); l.dl = f(-lr() * 6); }));
       sc.groundHTML = groundSVG(sc.ground, rng(seed ^ 0x51ed270b));
@@ -798,29 +999,61 @@
     return pg;
   }
 
-  function layerSVG(L, forShadow) {
+  function layerSVG(L, id, forShadow) {
     const vb = `viewBox="0 0 ${L.vw} ${L.vh}" preserveAspectRatio="none" aria-hidden="true"`;
-    if (forShadow) return `<svg ${vb}>${L.art}</svg>`;
-    const id = ++uid;
+    if (forShadow) return `<svg ${vb}><use href="#a${id}"/></svg>`;
     const ao = Math.min(L.vh, 64 * L.vh / L.h);          // 靠近書頁的地方暗一點（大約 64 個設計單位高）
-    return `<svg ${vb}><mask id="m${id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${L.vw + 20}" height="${L.vh + 20}"><use href="#a${id}"/></mask>`
-      + `<g filter="url(#paperTex)"><g id="a${id}">${L.art}</g></g>`
-      + `<rect x="-10" y="${f(L.vh - ao)}" width="${L.vw + 20}" height="${f(ao)}" fill="url(#aoGrad)" mask="url(#m${id})"/></svg>`;
+    const box = `x="-10" y="-10" width="${L.vw + 20}" height="${L.vh + 20}"`;
+    const halos = L.lights.map((l) => `<circle cx="${f(l.x)}" cy="${f(l.y)}" r="${f(l.s * (l.s >= 26 ? 1.5 : 1.05))}" fill="url(#haloGrad)"/>`).join('')
+      + (L.glows || []).map((g) => `<circle cx="${f(g.x)}" cy="${f(g.y)}" r="${f(g.r)}" fill="url(#${g.moon ? 'moonGrad' : 'haloGrad'})" opacity="${g.moon ? 1 : 0.5}"/>`).join('');
+    // 紙紋（先算好的同一張圖）、由上往下的明暗、底部暗角、暖色光暈：都只蓋在這片紙有顏色的地方
+    return `<svg ${vb}><mask id="m${id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" ${box}><use href="#a${id}"/></mask>`
+      + `<g id="a${id}">${L.art}</g>`
+      + `<g mask="url(#m${id})"><rect ${box} fill="url(#paperPat)" opacity=".8"/><rect ${box} fill="url(#litGrad)"/>`
+      + `<rect x="-10" y="${f(L.vh - ao)}" width="${L.vw + 20}" height="${f(ao)}" fill="url(#aoGrad)"/>${halos}</g></svg>`;
   }
 
-  // 一組立體紙片（和它們的影子）
+  // 前面那片紙（F）落在後面這片紙（B）上的柔和投影：光從前上方偏左照過來
+  function castSVG(B, bid, F, fid) {
+    const kx = B.vw / B.w, ky = B.vh / B.h, d = F.b - B.b;
+    const sx = (F.w / F.vw) * kx, sy = (F.h / F.vh) * ky;
+    const tx = (F.x - B.x + 9) * kx, ty = B.vh - (F.h - 0.93 * d) * ky;
+    return `<svg class="caston" viewBox="0 0 ${B.vw} ${B.vh}" preserveAspectRatio="none" aria-hidden="true"><g mask="url(#m${bid})"><g filter="url(#castBlur)">`
+      + `<use href="#a${fid}" transform="translate(${f(tx)} ${f(ty)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)})"/></g></g></svg>`;
+  }
+
+  // 一組立體紙片（和它們的影子、地上的光、飄的雪）
   function buildPop(sc) {
+    const ids = sc.layers.map(() => ++uid);
     const items = sc.layers.map((L, i) => {
       const pos = `--x:${f(L.x)};--b:${L.b};--w:${L.w};--h:${L.h}`;
+      const F = sc.layers[i + 1];
       const d = el('div', 'layer');
       d.style.cssText = pos;
-      d.innerHTML = layerSVG(L, false) + L.lights.map((l) => `<i class="light" style="left:${f(l.x / L.vw * 100)}%;top:${f(l.y / L.vh * 100)}%;--s:${f(l.s * L.w / L.vw)};--d:${l.d}s;--dl:${l.dl}s"></i>`).join('');
+      d.innerHTML = layerSVG(L, ids[i], false) + (F ? castSVG(L, ids[i], F, ids[i + 1]) : '')
+        + L.lights.map((l) => `<i class="light" style="left:${f(l.x / L.vw * 100)}%;top:${f(l.y / L.vh * 100)}%;--s:${f(l.s * L.w / L.vw)};--d:${l.d}s;--dl:${l.dl}s"></i>`).join('')
+        + (L.steam || []).map((p, k) => `<i class="steam" style="left:${f(p.x / L.vw * 100)}%;top:${f(p.y / L.vh * 100)}%;--dl:${f(-k * 2.7)}s"></i>`).join('');
       const sh = el('div', 'shadow');
       sh.style.cssText = pos;
-      sh.innerHTML = layerSVG(L, true);
-      return { el: d, sh, i, p: -1 };
+      sh.innerHTML = layerSVG(L, ids[i], true);
+      const glow = [];
+      L.lights.forEach((l) => {
+        if (l.s < 40) return;
+        const g = el('i', 'gglow');
+        g.style.cssText = `--x:${f(L.x + l.x * L.w / L.vw)};--b:${L.b};--s:${f(l.s * L.w / L.vw * 3.2)}`;
+        glow.push(g);
+      });
+      return { el: d, sh, glow, i, p: -1, id: ids[i], L, over: L.h > L.b + 6 };
     });
-    return { items };
+    items.forEach((it, i) => { if (i > 0) it.cast = items[i - 1].el.querySelector('.caston'); });
+    // 三層很疏、很慢的雪：遠的小而慢，近的大一點
+    const snow = [[252, 300, 40, 44, 0.7], [428, 250, 56, 34, 0.85], [550, 190, 78, 27, 1]].map((p, k) => {
+      const e = el('div', 'snowp');
+      e.style.cssText = `--b:${p[0]};--h:${p[1]};--ts:${p[2]}%;--d:${p[3]}s;--o:${p[4]};--dl:${-k * 9}s`;
+      e.innerHTML = '<div class="snows"><div class="snowf"></div></div>';
+      return e;
+    });
+    return { items, snow, sc };
   }
 
   function setLayer(it, p) {            // p：0 躺平 → 1 立起來（可以稍微超過 1，像紙彈一下）
@@ -828,10 +1061,45 @@
     it.p = p;
     const ang = STAND * p;
     it.el.style.transform = `translateZ(${f(0.6 * (it.i + 2))}px) rotateX(${(-ang).toFixed(2)}deg)`;
-    it.el.style.opacity = clamp(p / 0.3, 0, 1).toFixed(3);
-    const s = Math.sin(clamp(ang, 0, 90) * Math.PI / 180);
+    // 躺平以後紙片留在頁面上，跟著書頁翻過去；只有比頁面還高、躺下會超出書本的遠景才淡掉
+    it.el.style.opacity = it.over ? clamp(p / 0.3, 0, 1).toFixed(3) : '1';
+    it.el.classList.toggle('flat', p < 0.5);
+    const s = Math.sin(clamp(ang, 0, 90) * Math.PI / 180), s2 = (s * s).toFixed(3);
     it.sh.style.transform = `skewX(${SH_SKEW}deg) scaleY(${(0.02 + SH_LEN * s).toFixed(4)})`;
-    it.sh.style.opacity = (s * s).toFixed(3);
+    it.sh.style.opacity = s2;
+    if (it.cast) it.cast.style.opacity = clamp((p - 0.45) / 0.55, 0, 1).toFixed(3);
+    for (let k = 0; k < it.glow.length; k++) it.glow[k].style.opacity = s2;
+  }
+
+  // 躺平的紙片要印在「翻動的那一頁」上跟著翻過去。那一頁切成十條，如果每條都重畫一次向量圖會很慢，
+  // 所以每個場景先把「整組躺平的樣子」畫成一張點陣圖（只做一次，在紙片立好以後的空檔做），十條共用這張圖。
+  function prepFlat(sc) {
+    if (!sc || sc.flat) return;
+    sc.flat = { url: '' };
+    const parts = sc.layers.filter((L) => !(L.h > L.b + 6)).map((L) => `<svg x="${f(L.x + 8)}" y="${f(L.b - L.h)}" width="${L.w}" height="${L.h}" viewBox="0 0 ${L.vw} ${L.vh}" preserveAspectRatio="none" overflow="visible">${L.art}</svg>`).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1192" height="1280" viewBox="0 0 596 640" style="font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif">${parts}</svg>`;
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 1192; c.height = 1280;
+        c.getContext('2d').drawImage(img, 0, 0, 1192, 1280);
+        c.toBlob((blob) => { if (blob) sc.flat.url = URL.createObjectURL(blob); }, 'image/png');
+      } catch (err) { /* 畫不出來就退回用 <use> 借圖的做法 */ }
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function flatOf(pop) {
+    const d = el('div', 'ride');
+    if (!pop) return d;
+    if (pop.sc.flat && pop.sc.flat.url) {
+      d.classList.add('ride--img');
+      d.style.backgroundImage = `url("${pop.sc.flat.url}")`;
+    } else {                                                  // 圖還沒準備好（很少見）：用 <use> 借同一份向量圖
+      d.innerHTML = pop.items.filter((it) => !it.over).map((it) => `<svg class="flatl" style="--x:${f(it.L.x)};--b:${it.L.b};--w:${it.L.w};--h:${it.L.h}" viewBox="0 0 ${it.L.vw} ${it.L.vh}" preserveAspectRatio="none" aria-hidden="true"><use href="#a${it.id}"/></svg>`).join('');
+    }
+    return d;
   }
 
   // ───────────────────────── 書本 ─────────────────────────
@@ -842,6 +1110,9 @@
   const shadowsEl = $('#pageRight .shadows'), popEl = $('#pageRight .pop');
   const sheetHost = $('#sheet .host');
   const btnPrev = $('#btnPrev'), btnNext = $('#btnNext'), indicator = $('#indicator');
+
+  const keepEl = el('div', 'keep');
+  book.append(keepEl);
 
   const mqMobile = window.matchMedia(MOBILE_Q), mqReduced = window.matchMedia(REDUCED_Q);
 
@@ -874,19 +1145,24 @@
     }
   }
 
-  function setRight(i, p) {
-    rightHost.replaceChildren(buildRight(i));
-    const sc = sceneOf(i);
-    S.pop = sc ? buildPop(sc) : null;
-    if (S.pop) {
-      popEl.replaceChildren.apply(popEl, S.pop.items.map((it) => it.el));
-      shadowsEl.replaceChildren.apply(shadowsEl, S.pop.items.map((it) => it.sh));
-      S.pop.items.forEach((it) => setLayer(it, p));
+  function mountPop(pop, p) {
+    S.pop = pop;
+    if (pop) {
+      popEl.replaceChildren.apply(popEl, pop.items.map((it) => it.el).concat(pop.snow));
+      shadowsEl.replaceChildren.apply(shadowsEl, [].concat.apply([], pop.items.map((it) => it.glow)).concat(pop.items.map((it) => it.sh)));
+      pop.items.forEach((it) => setLayer(it, p));
     } else {
       popEl.replaceChildren();
       shadowsEl.replaceChildren();
     }
-    S.raised = !!S.pop && p >= 1;
+    S.raised = !!pop && p >= 1;
+    popEl.dataset.up = S.raised ? '1' : '0';
+  }
+
+  function setRight(i, p, pop) {
+    rightHost.replaceChildren(buildRight(i));
+    const sc = sceneOf(i);
+    mountPop(pop || (sc ? buildPop(sc) : null), p);
   }
 
   function updateUI() {
@@ -901,6 +1177,7 @@
     if (!S.pop || !S.raised) return Promise.resolve();
     const items = S.pop.items, n = items.length;
     S.raised = false;
+    popEl.dataset.up = '0';
     return anim(TIME.fold + TIME.foldGap * (n - 1), (t) => {
       const ms = t * (TIME.fold + TIME.foldGap * (n - 1));
       items.forEach((it, k) => {                              // 前面的先躺下
@@ -920,7 +1197,7 @@
         const local = clamp((ms - k * TIME.riseGap) / TIME.rise, 0, 1);
         setLayer(it, local >= 1 ? 1 : Math.max(0, easeOutBack(local)));
       });
-    });
+    }).then(() => { popEl.dataset.up = '1'; if (S.pop && !S.mobile) prepFlat(S.pop.sc); });
   }
 
   // 翻動中的頁面是暫時的複本：拿掉 data-field，選擇器才只會找到攤平的那一份
@@ -997,7 +1274,7 @@
   function setFade(v) {
     const o = v.toFixed(3);
     leftHost.style.opacity = o; rightHost.style.opacity = o; shadowsEl.style.opacity = o; sheetHost.style.opacity = o;
-    if (S.reduced && S.pop) S.pop.items.forEach((it) => { it.el.style.opacity = o; });
+    if (S.pop) S.pop.items.forEach((it) => { if (!(it.over && it.p <= 0)) it.el.style.opacity = o; });
   }
 
   async function flipTo(to) {
@@ -1013,13 +1290,21 @@
       await anim(TIME.fade, (t) => setFade(t));
       return;
     }
-    const leaf = forward ? makeLeaf(buildRight(from), buildLeft(to)) : makeLeaf(buildRight(to), buildLeft(from));
+    // 翻動的那一頁正面帶著躺平的紙片：往後翻是這一頁的，往前翻是要回去那一頁的
+    const scTo = forward ? null : sceneOf(to);
+    const nextPop = scTo ? buildPop(scTo) : null, ride = forward ? S.pop : nextPop;
+    const frontPg = buildRight(forward ? from : to);
+    frontPg.append(flatOf(ride));
+    keepEl.replaceChildren.apply(keepEl, ride ? ride.items.map((it) => it.el) : []);   // 圖的本體先收在旁邊，<use> 才借得到
+    if (forward) mountPop(null, 0);
+    const leaf = makeLeaf(frontPg, buildLeft(forward ? to : from));
     setLeaf(leaf, forward ? 0 : 1);
     book.append(leaf.el);
     if (forward) setRight(to, 0); else setLeft(to);          // 被翻開的那一面先換好，藏在翻動的頁下面
     await anim(TIME.flip, (t) => setLeaf(leaf, forward ? easeInOut(t) : 1 - easeInOut(t)));
-    if (forward) setLeft(to); else setRight(to, 0);
+    if (forward) setLeft(to); else setRight(to, 0, nextPop);
     leaf.el.remove();
+    keepEl.replaceChildren();
     castL.style.opacity = '0';
     castR.style.opacity = '0';
     S.page = to;
@@ -1123,6 +1408,8 @@
     const done = Math.abs(tilt.tx - tilt.x) + Math.abs(tilt.ty - tilt.y) < 0.004;
     if (done) { tilt.x = tilt.tx; tilt.y = tilt.ty; }
     tiltEl.style.transform = (tilt.x === 0 && tilt.y === 0) ? '' : `rotateX(${tilt.y.toFixed(3)}deg) rotateY(${tilt.x.toFixed(3)}deg)`;
+    stage.style.setProperty('--tx', tilt.x.toFixed(2));
+    stage.style.setProperty('--ty', tilt.y.toFixed(2));
     tilt.raf = done ? 0 : requestAnimationFrame(tiltStep);
   }
   function tiltTo(x, y) {
@@ -1153,6 +1440,82 @@
   onMq(mqReduced, remount);
 
   // ───────────────────────── 開始 ─────────────────────────
+
+  // 紙紋、木紋、雪花都先用 canvas 算好一次，之後當背景圖和 SVG pattern 重複用（不用 feTurbulence）
+  function makeTextures() {
+    const root = document.documentElement.style, r = rng(20261126);
+    const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    // 紙紋：細細的顆粒加幾根纖維
+    const n = 192, c1 = canvas(n, n), g1 = c1.getContext('2d'), im = g1.createImageData(n, n), v = new Float32Array(n * n);
+    for (let i = 0; i < n * n; i++) v[i] = r() - 0.5;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const t = v[y * n + x] * 0.5 + v[y * n + (x + 1) % n] * 0.25 + v[y * n + (x + 2) % n] * 0.1 + v[((y + 1) % n) * n + x] * 0.15, k = (y * n + x) * 4;
+      if (t < 0) { im.data[k] = 62; im.data[k + 1] = 40; im.data[k + 2] = 22; im.data[k + 3] = Math.min(255, -t * 118); }
+      else { im.data[k] = 255; im.data[k + 1] = 250; im.data[k + 2] = 236; im.data[k + 3] = Math.min(255, t * 86); }
+    }
+    g1.putImageData(im, 0, 0);
+    g1.lineCap = 'round';
+    for (let i = 0; i < 30; i++) {
+      const x = 12 + r() * (n - 24), y = 12 + r() * (n - 24), a = r() * Math.PI, l = 5 + r() * 10;
+      g1.strokeStyle = r() < 0.5 ? 'rgba(255,250,235,.11)' : 'rgba(70,45,20,.08)';
+      g1.lineWidth = 0.6 + r() * 0.5;
+      g1.beginPath(); g1.moveTo(x, y); g1.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + (r() - 0.5) * 4, y + Math.sin(a) * l * 0.5 + (r() - 0.5) * 4, x + Math.cos(a) * l, y + Math.sin(a) * l); g1.stroke();
+    }
+    const paper = c1.toDataURL('image/png');
+    root.setProperty('--grain', `url("${paper}")`);
+    const img = $('#paperImg');
+    if (img) img.setAttribute('href', paper);
+    // 木紋：兩片木板高，橫向可以無縫重複
+    const W = 640, H = 264, c2 = canvas(W, H), g2 = c2.getContext('2d');
+    [['#3a2316', '#2f1b10'], ['#34200f', '#2a180d']].forEach((cols, p) => {
+      const gr = g2.createLinearGradient(0, p * 132, 0, p * 132 + 132);
+      gr.addColorStop(0, cols[0]); gr.addColorStop(1, cols[1]);
+      g2.fillStyle = gr; g2.fillRect(0, p * 132, W, 132);
+    });
+    for (let i = 0; i < 150; i++) {
+      const y = r() * H, amp = 0.6 + r() * 3.2, ph = r() * 6.283, waves = 1 + Math.floor(r() * 2), light = r() < 0.42;
+      g2.strokeStyle = light ? `rgba(255,214,160,${(0.02 + r() * 0.06).toFixed(3)})` : `rgba(8,3,0,${(0.05 + r() * 0.16).toFixed(3)})`;
+      g2.lineWidth = 0.5 + r() * (light ? 1.6 : 2.6);
+      g2.beginPath();
+      for (let x = 0; x <= W; x += 16) { const yy = y + amp * Math.sin(ph + x / W * 6.283 * waves); if (x) g2.lineTo(x, yy); else g2.moveTo(x, yy); }
+      g2.stroke();
+    }
+    for (let i = 0; i < 5; i++) {
+      const x = 60 + r() * (W - 120), y = 20 + r() * (H - 40), rx = 16 + r() * 30, ry = 2.5 + r() * 4;
+      for (let k = 0; k < 4; k++) { g2.strokeStyle = `rgba(10,4,0,${(0.2 - k * 0.04).toFixed(2)})`; g2.lineWidth = 0.9; g2.beginPath(); g2.ellipse(x, y, rx * (0.3 + k * 0.24), ry * (0.3 + k * 0.24), 0, 0, 6.283); g2.stroke(); }
+    }
+    [0, 132].forEach((y) => { g2.fillStyle = 'rgba(0,0,0,.6)'; g2.fillRect(0, y, W, 2); g2.fillStyle = 'rgba(255,220,170,.07)'; g2.fillRect(0, y + 2, W, 1.5); });
+    root.setProperty('--wood', `url("${c2.toDataURL('image/jpeg', 0.86)}")`);
+    // 雪花：幾顆大小不同、邊緣柔的白點
+    const m = 256, c3 = canvas(m, m), g3 = c3.getContext('2d');
+    for (let i = 0; i < 8; i++) {
+      const x = 16 + r() * (m - 32), y = 16 + r() * (m - 32), rad = 2.2 + r() * 3.4, gr = g3.createRadialGradient(x, y, 0, x, y, rad);
+      gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(0.5, 'rgba(255,255,255,.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g3.fillStyle = gr; g3.beginPath(); g3.arc(x, y, rad, 0, 6.283); g3.fill();
+    }
+    root.setProperty('--snow', `url("${c3.toDataURL('image/png')}")`);
+  }
+  try { makeTextures(); } catch (err) { /* 畫不出來就用 CSS 裡的素色，不影響使用 */ }
+
+  // 桌上的小東西：一小枝松枝和一顆紙做的吊飾（低調，不蓋到書）
+  (function props() {
+    const r = rng(1225);
+    let sprig = ln('M8 26Q80 30 168 78', '#5a3a22', 3);
+    for (let i = 1; i < 22; i++) {
+      const t = i / 22, x = 8 + 160 * t, y = 26 + 8 * t + 44 * t * t, a = Math.atan2(8 + 88 * t, 160), len = 15 + r() * 9;
+      [-1, 1].forEach((sd) => { const b = a + sd * (0.75 + r() * 0.25); sprig += ln(`M${f(x)} ${f(y)}L${f(x + Math.cos(b) * len)} ${f(y + Math.sin(b) * len)}`, i % 3 ? '#2a5a45' : '#3b7558', 2); });
+    }
+    sprig += `<circle cx="20" cy="38" r="5" fill="#9a2a35"/><circle cx="30" cy="45" r="4.2" fill="#8a2433"/>`;
+    const a = el('div', 'prop prop-sprig'), b = el('div', 'prop prop-star');
+    a.innerHTML = `<svg viewBox="0 0 190 110" aria-hidden="true">${sprig}</svg>`;
+    b.innerHTML = `<svg viewBox="0 0 90 100" aria-hidden="true">${ln('M45 34C40 18 58 6 62 -4', '#cdbb96', 1.3)}<path d="${star(45, 60, 30, 12, 6)}" fill="#d9c9a4"/><path d="${star(45, 60, 30, 12, 6)}" fill="#efe2c4" transform="translate(-1 -1.4)"/><path d="${star(45, 60, 15, 6, 6, -60)}" fill="#c9a04a"/><circle cx="45" cy="34" r="2.2" fill="#3a2418"/></svg>`;
+    stage.prepend(a, b);
+  })();
+
+  // 分頁不在前景時，把待機的小動作（燈、雪、蒸氣）停掉
+  const onVis = () => stage.classList.toggle('paused', !!document.hidden);
+  document.addEventListener('visibilitychange', onVis);
+  onVis();
 
   measureFit();
   setLeft(0);

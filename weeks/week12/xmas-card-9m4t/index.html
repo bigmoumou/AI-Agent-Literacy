@@ -22,19 +22,36 @@
 </head>
 <body>
 
-<!-- 共用的紙紋濾鏡和陰影漸層（所有紙片都用這一份） -->
+<!-- 所有紙片共用的一份：紙紋（app.js 先用 canvas 算好一次，放進 #paperImg）、明暗漸層、光暈、投影的模糊 -->
 <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
-    <filter id="paperTex" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="11" result="n"/>
-      <feColorMatrix in="n" type="matrix" values="0.26 0 0 0 0.86  0.26 0 0 0 0.86  0.26 0 0 0 0.86  0 0 0 0 1" result="g"/>
-      <feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
-      <feBlend in="SourceGraphic" in2="gc" mode="multiply"/>
-    </filter>
+    <pattern id="paperPat" width="192" height="192" patternUnits="userSpaceOnUse">
+      <image id="paperImg" width="192" height="192" href="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="/>
+    </pattern>
     <linearGradient id="aoGrad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#1a0d06" stop-opacity="0"/>
-      <stop offset="1" stop-color="#1a0d06" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#1a0d06" stop-opacity="0.24"/>
     </linearGradient>
+    <linearGradient id="litGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4d8" stop-opacity="0.15"/>
+      <stop offset="0.42" stop-color="#fff4d8" stop-opacity="0"/>
+      <stop offset="0.6" stop-color="#160a05" stop-opacity="0"/>
+      <stop offset="1" stop-color="#160a05" stop-opacity="0.16"/>
+    </linearGradient>
+    <radialGradient id="haloGrad">
+      <stop offset="0" stop-color="#ffe6a8" stop-opacity="0.6"/>
+      <stop offset="0.4" stop-color="#ffd488" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#ffc870" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonGrad">
+      <stop offset="0" stop-color="#fff2c8" stop-opacity="0.42"/>
+      <stop offset="0.45" stop-color="#ffe9b0" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="castBlur" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0 0 0 0 0.06  0 0 0 0 0.03  0 0 0 0 0.03  0 0 0 0.4 0"/>
+      <feGaussianBlur stdDeviation="5.5"/>
+    </filter>
   </defs>
 </svg>
 
@@ -45,13 +62,16 @@
       <div class="book" id="book">
         <div class="book-shadow"></div>
         <div class="board"></div>
+        <div class="stack"></div>
         <div class="edge-front"></div>
         <section class="page page-left" id="pageLeft" aria-label="左頁">
           <div class="host"></div>
+          <div class="sheen"><i></i></div>
           <div class="cast"></div>
         </section>
         <section class="page page-right" id="pageRight" aria-label="右頁">
           <div class="host"></div>
+          <div class="sheen"><i></i></div>
           <div class="shadows"></div>
           <div class="cast"></div>
           <div class="pop"></div>
@@ -73,6 +93,7 @@
       <span>下一頁</span>
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
+    <p class="keyhint" aria-hidden="true">鍵盤 <kbd>←</kbd> <kbd>→</kbd> 也能翻頁</p>
   </nav>
 </main>
 
