@@ -44,6 +44,7 @@
   var itemNames = {}, typeNames = {};
   var seekPending = null, seekTimer = 0;
   var dayRuns = null, dayRunsKey = null, dayRunning = false;
+  var decEditor = null;
 
   /* ---------- 資料 ---------- */
   function days() {
@@ -236,9 +237,12 @@
           '<span class="mk-seedrow"><select class="mk-select mk-seed" id="mk-seed"></select>' +
           '<input class="mk-input mk-seed-input" type="number" inputmode="numeric" step="1" hidden>' +
           '<button type="button" class="mk-btn mk-seed-apply" hidden data-s="seedApply"></button></span></div>' +
-        '<details class="mk-dec"><summary><span class="mk-k" data-s="decision"></span><span class="mk-dec-v"></span><span class="mk-dec-more" data-s="decision.toggle"></span></summary>' +
-          '<div class="mk-dec-body"><p class="mk-dec-note"></p><div class="mk-dec-input"></div></div></details>' +
+        // 決策檔（2026-11-26 老師：貼上後看不出有沒有存、跑的是哪一份）：這一格永遠寫著市集「正在跑」哪一份；
+        // 按右邊的按鈕展開下面的編輯區（.mk-dec-panel），在裡面按「套用並重跑」才會換，換完自己收起來、這一格亮一下。
+        '<div class="mk-dec"><div class="mk-dec-now"><span class="mk-k" data-s="decision"></span><strong class="mk-dec-v"></strong><span class="mk-dec-sub"></span></div>' +
+          '<button type="button" class="mk-btn mk-dec-open" aria-expanded="false" aria-controls="mk-dec-panel"></button></div>' +
       '</div>' +
+      '<section class="mk-dec-panel" id="mk-dec-panel" hidden><div class="mk-dec-input"></div></section>' +
       '<p class="mk-dayinfo mk-dayinfo-top"></p>' +
       '<p class="mk-error" role="alert" hidden></p>' +
       '<div class="mk-main">' +
@@ -293,7 +297,7 @@
     var q = function (s) { return root.querySelector(s); };
     refs = {
       day: q('.mk-day'), seed: q('.mk-seed'), seedInput: q('.mk-seed-input'), seedApply: q('.mk-seed-apply'),
-      dec: q('.mk-dec'), decV: q('.mk-dec-v'), decNote: q('.mk-dec-note'), decInput: q('.mk-dec-input'),
+      dec: q('.mk-dec'), decV: q('.mk-dec-v'), decSub: q('.mk-dec-sub'), decOpen: q('.mk-dec-open'), decPanel: q('.mk-dec-panel'), decInput: q('.mk-dec-input'),
       dayInfo: q('.mk-dayinfo-top'), dayInfo2: q('.mk-dayinfo-side'), error: q('.mk-error'),
       canvas: q('.mk-canvas'), toggle: q('.mk-toggle'), speed: q('.mk-speed'), clock: q('.mk-clock'),
       hours: q('.mk-tl-hours'), ticks: q('.mk-tl-ticks'), fill: q('.mk-tl-fill'), range: q('.mk-range'), marks: q('.mk-tl-marks'),
@@ -312,9 +316,12 @@
     refs.range.max = String(TICKS / TPM);
     refs.range.setAttribute('aria-label', t('timeline'));
     buildTimelineScale();
+    refs.decPanel.setAttribute('aria-label', t('decision.panel'));
     if (typeof App.decisionInput === 'function') {
-      try { App.decisionInput(refs.decInput); } catch (e) { if (window.console) console.error(e); }
+      try { decEditor = App.decisionInput(refs.decInput, { onApplied: decisionApplied, onClose: function () { openDecision(false); refs.decOpen.focus(); } }); } catch (e) { if (window.console) console.error(e); }
     }
+    if (App.decisionDraft) App.decisionDraft.on(updateDecisionStatus);
+    refs.decOpen.addEventListener('click', function () { openDecision(refs.decPanel.hidden); });
     bind();
   }
 
@@ -380,7 +387,7 @@
     var tg = e.target, tag = tg.tagName;
     var isRange = tg === refs.range;
     if (tag === 'SELECT' || tag === 'TEXTAREA' || (tag === 'INPUT' && !isRange) || tg.isContentEditable) return;
-    if (tg.closest && tg.closest('.mk-dec-body')) return;
+    if (tg.closest && tg.closest('.mk-dec-panel')) return;
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === ' ' || e.key === 'Spacebar') {
       if (tag === 'BUTTON' || tag === 'SUMMARY' || tag === 'A') return;   // 按鈕用自己的空白鍵
@@ -429,14 +436,38 @@
     else { sel.value = 'other'; refs.seedInput.hidden = false; refs.seedApply.hidden = false; if (document.activeElement !== refs.seedInput) refs.seedInput.value = String(s); }
   }
   function updateDecisionStatus() {
-    var eff = effectiveDecision(), st = App.state;
-    var v, note = '';
-    if (eff.mode === 'own') v = st.decision.nickname ? t('decision.own', { nickname: st.decision.nickname }) : t('decision.ownNoName');
-    else if (eff.mode === 'fallback') v = t('decision.failed');
-    else { v = t('decision.baseline'); note = t('decision.baselineNote'); }
+    if (!mounted && !refs.dec) return;
+    var eff = effectiveDecision(), st = App.state, draft = App.decisionDraft;
+    var v, note, open;
+    if (eff.mode === 'own') {
+      v = st.decision.nickname ? t('decision.own', { nickname: st.decision.nickname }) : t('decision.ownNoName');
+      var at = draft ? draft.appliedLabel() : '';
+      note = t('decision.ownNote', { planned: num(st.precheck && st.precheck.budget ? st.precheck.budget.planned : 0), time: at ? t('decision.appliedAt', { time: at }) : '' });
+      open = t('decision.change');
+    } else if (eff.mode === 'fallback') { v = t('decision.failed'); note = t('decision.failedNote'); open = t('decision.fix'); }
+    else { v = t('decision.baseline'); note = t('decision.baselineNote'); open = t('decision.open'); }
+    if (draft && draft.dirty() && refs.decPanel.hidden) note += t('decision.dirty');
     refs.decV.textContent = v;
-    refs.decNote.textContent = note; refs.decNote.hidden = !note;
+    refs.decSub.textContent = note;
+    refs.decOpen.textContent = refs.decPanel.hidden ? open : t('decision.close');
     refs.dec.setAttribute('data-mode', eff.mode);
+  }
+  function openDecision(on) {
+    refs.decPanel.hidden = !on;
+    refs.decOpen.setAttribute('aria-expanded', on ? 'true' : 'false');
+    updateDecisionStatus();
+    if (on && decEditor && decEditor.focus) decEditor.focus();
+  }
+  // 編輯區按了「套用並重跑」：收起編輯區，上面那一格亮一下，並念出來（市集已經由 App 的 decision 事件重跑）
+  function decisionApplied() {
+    // 套用的這一份沒通過預審：市集仍跑範本方案。編輯區留著，檢查結果就在旁邊，改完再套用。
+    if (effectiveDecision().mode === 'fallback') { updateDecisionStatus(); refs.sr.textContent = refs.decV.textContent; return; }
+    openDecision(false);
+    refs.dec.classList.remove('is-fresh'); void refs.dec.offsetWidth; refs.dec.classList.add('is-fresh');
+    refs.sr.textContent = t('decision.appliedSr', { name: refs.decV.textContent });
+    var top = refs.dec.getBoundingClientRect().top;
+    if (top < 0) refs.dec.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+    refs.decOpen.focus({ preventScroll: true });
   }
   function updateDayInfo() {
     var d = cur.day; if (!d) { refs.dayInfo.textContent = refs.dayInfo2.textContent = ''; return; }

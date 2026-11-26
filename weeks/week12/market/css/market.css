@@ -104,6 +104,10 @@ textarea { width: 100%; resize: vertical; }
   padding: 4px 4px 0;
   border-bottom: 1px solid var(--line);
 }
+/* 分頁列太窄時可以左右滑，但不顯示捲軸那一條（最後一個分頁露出一半，看得出還能滑） */
+.market-tabs { scrollbar-width: none; }
+.market-tabs::-webkit-scrollbar { display: none; }
+@media (max-width: 420px) { .market-tabs { gap: .9rem; } }
 .market-tabs button {
   flex: 0 0 auto;
   min-width: 40px;
@@ -175,19 +179,67 @@ th { font-weight: 700; }
 .market-search-results > p { margin: 0 1rem; color: var(--ink-2); }
 .market-search-results li + li { border-top: 1px solid var(--line); }
 
-.market-decision { display: grid; gap: .55rem; min-width: 0; }
-.market-decision textarea { font: .9rem/1.6 var(--font-mono); }
+/* 決策檔輸入（市集、自訂情境共用，js/decision-input.js）：輸入區是草稿，旁邊是草稿的檢查結果，
+   最下面一列是「套用並重跑」和一行狀態（草稿和已套用的是不是同一份）。外層夠寬（市集分頁展開的那一塊）才分左右兩欄。 */
+.market-decision-host { container-type: inline-size; min-width: 0; }
+.market-decision { display: grid; gap: 1.1rem 2.4rem; min-width: 0; }
 .market-decision p { margin: 0; }
+.market-decision textarea { min-height: 11rem; font: .86rem/1.6 var(--font-mono); tab-size: 2; }
+.market-decision.is-drop textarea { outline: 2px solid var(--accent); outline-offset: 3px; }
+.market-decision-edit, .market-decision-check { display: grid; align-content: start; gap: .6rem; min-width: 0; }
+.market-decision-k { font: 700 .72rem/1.4 var(--font-mono); letter-spacing: .1em; color: var(--ink-2); }
 .market-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .market-file-label { position: relative; }
 .market-file-label input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .market-file-label:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
 .market-precheck:empty { display: none; }
-.market-precheck ul { margin: .25rem 0; }
-.market-readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0 1rem; margin: .3rem 0; }
+.market-precheck ul { margin: .25rem 0; padding-inline-start: 1.2rem; }
+.market-readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0 1rem; margin: 0; }
 .market-readings > div { padding-block: .6rem; border-top: 1px solid var(--line); }
 .market-readings dt { color: var(--ink-2); font-size: .8rem; }
 .market-readings dd { margin: .15rem 0 0; font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.market-readings > div[data-fail] dd { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .25em; }
+.market-apply { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.market-primary { min-width: 9.5rem; min-height: 44px; border-color: var(--ink); background: var(--ink); color: var(--bg); font-size: .95rem; font-weight: 700; }
+.market-primary:hover:not(:disabled) { border-color: var(--ink-2); background: var(--ink-2); }
+/* 已套用、或還不能套用：按鈕退成細框，不是「壞掉」的半透明 */
+.market-primary:disabled { opacity: 1; border-color: var(--line); background: transparent; color: var(--ink-2); }
+.market-apply-state { flex: 1 1 18rem; min-width: 0; color: var(--ink-2); font-size: .92rem; line-height: 1.6; }
+.market-decision[data-state="pending"] .market-apply-state { color: var(--ink); font-weight: 700; }
+.market-decision[data-state="done"] .market-apply-state { color: var(--ink); }
+.market-decision[data-state="done"] .market-apply-state::before { content: "✓ "; color: var(--accent); font-weight: 700; }
+.market-decision[data-state="warn"] .market-apply-state { padding-inline-start: .8rem; border-inline-start: 2px solid var(--accent); color: var(--ink); }
+@container (min-width: 50rem) {
+  .market-decision { grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 1fr); }
+  .market-apply { grid-column: 1 / -1; }
+  .market-decision-check .market-readings { grid-template-columns: minmax(0, 1fr); }
+  .market-decision-check .market-readings > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .market-decision-check .market-readings dd { margin: 0; font-size: 1rem; text-align: end; }
+}
+
+/* 嵌在週次頁「題目」那一格裡（<html data-embed>，見 index.html 開頭）：沒有自己的頁首、頁尾和底色，
+   寬度填滿那一格；左右留 6px 給焦點外框（外層的 iframe 也往外多 6px，所以內容仍對齊那一格的邊）。
+   高度由內容決定，不能再用 100vh（iframe 的高度就是內容的高度，會互相撐大）。 */
+:root[data-embed] { overflow: hidden; }
+:root[data-embed] body { display: flow-root; min-height: 0; background: transparent; }
+:root[data-embed] .market-top, :root[data-embed] .foot { display: none; }
+:root[data-embed] .market-main {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; width: 100%; padding: 0 6px 1.5rem;
+}
+:root[data-embed] .market-tabs { padding-inline: 0; }
+:root[data-embed] #market-panels { grid-column: 1 / -1; min-width: 0; }
+.market-embed-meta {
+  display: flex; align-items: center; gap: 0 .9rem; margin: 0; padding-inline-start: 1.5rem;
+  border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: .78rem; white-space: nowrap;
+}
+.market-embed-meta .market-version { font-size: inherit; }
+.market-embed-meta a { display: inline-flex; align-items: center; min-height: 40px; }
+.market-embed-meta a::after { content: " ↗"; white-space: pre; }
+@media (max-width: 760px) {
+  /* 窄的時候分頁列自己一列，小字移到最下面 */
+  :root[data-embed] .market-main { grid-template-columns: minmax(0, 1fr); }
+  .market-embed-meta { order: 3; flex-wrap: wrap; margin-top: 2rem; padding: .6rem 0 0; border-bottom: 0; border-top: 1px solid var(--line); white-space: normal; }
+}
 
 @media (max-width: 720px) {
   .market-brief, .market-rules { grid-template-columns: minmax(0, 1fr); }
@@ -207,7 +259,7 @@ th { font-weight: 700; }
 }
 @media print {
   :root, :root[data-theme="dark"] { --bg: #fff; --ink: #111; --ink-2: #333; --line: #aaa; --accent: #111; color-scheme: light; }
-  .market-top, .market-tabs, .market-rules-tools, .market-doc-select, .market-doc-links, .market-search-results, .market-anchor, .foot { display: none !important; }
+  .market-top, .market-tabs, .market-embed-meta, .market-rules-tools, .market-doc-select, .market-doc-links, .market-search-results, .market-anchor, .foot { display: none !important; }
   .market-main { width: 100%; padding: 0; }
   .market-panel { margin: 0; animation: none; }
   .market-rules { display: block; }

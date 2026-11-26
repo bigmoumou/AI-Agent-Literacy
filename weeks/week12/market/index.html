@@ -25,10 +25,26 @@
   <link rel="stylesheet" href="css/tab-market.css">
   <link rel="stylesheet" href="css/tab-extra.css">
   <script>
-    try {
-      // 聖誕市集是夜晚的場景：預設深色。使用者在這個網站自己切過淺色才用淺色（不跟課程網站的主題走）。
-      document.documentElement.dataset.theme = localStorage.getItem("market-theme") === "light" ? "light" : "dark";
-    } catch { document.documentElement.dataset.theme = "dark"; }
+    (() => {
+      const root = document.documentElement;
+      // 嵌在週次頁「題目」那一格裡（?embed=1，課程網站的 assets/video.js 放的）：沒有自己的頁首頁尾，
+      // 深淺色跟著外面的課程網站，高度由內容決定（js/app.js 回報給外層，所以整頁只有一條捲軸）。
+      let outer = null;
+      try {
+        if (/(?:^|[?&])embed=1(?:&|$)/.test(location.search) && window.parent !== window) outer = window.parent.document.documentElement;
+      } catch {}
+      if (outer) {
+        root.dataset.embed = "1";
+        let dark = true;
+        try { dark = outer.dataset.theme ? outer.dataset.theme === "dark" : window.parent.matchMedia("(prefers-color-scheme: dark)").matches; } catch {}
+        root.dataset.theme = dark ? "dark" : "light";
+        return;
+      }
+      try {
+        // 單獨打開時：聖誕市集是夜晚的場景，預設深色。使用者在這個網站自己切過淺色才用淺色。
+        root.dataset.theme = localStorage.getItem("market-theme") === "light" ? "light" : "dark";
+      } catch { root.dataset.theme = "dark"; }
+    })();
   </script>
   <script defer src="js/strings.js"></script>
   <script defer src="sim/market-sim.js"></script>

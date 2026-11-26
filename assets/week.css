@@ -453,3 +453,11 @@ main.has-reel > .unit { grid-column: 1; grid-row: 2; margin-top: 0; } /* 一次�
 
 /* 頁尾的「授權說明」連結（接在版權那一行後面） */
 .foot-lic { margin-left: .45em; white-space: nowrap; }
+
+/* 題目是一個小網站（.app-embed，Week 12 聖誕市集；assets/video.js 載入）：直接嵌在這一格裡，不用再點進去另一頁。
+   iframe 沒有框、沒有底色，高度由裡面的內容回報（整頁只有一條捲軸）；左右各多 6px，留給裡面的焦點外框。
+   還沒載好時先留 60vh 的高度，載好再淡入，下面的內容不會跳。 */
+.app-embed { min-height: 60vh; }
+.app-embed.is-ready { min-height: 0; }
+.app-frame { display: block; width: calc(100% + 12px); max-width: none; height: 60vh; margin-inline: -6px; border: 0; background: transparent; opacity: 0; transition: opacity .25s; }
+.app-embed.is-ready .app-frame { opacity: 1; }

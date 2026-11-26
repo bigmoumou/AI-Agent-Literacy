@@ -749,6 +749,44 @@
 })();
 
 /* --------------------------------------------------------------------------
+   題目是一個小網站（.app-embed，Week 12「聖誕市集總召」）：直接嵌在那一格裡，不用再點進去另一頁
+   （2026-11-26 老師：「點到這邊就是直接是內頁」）。
+   - 選到那一格才載入（data-src，例如 market/?embed=1），看影片的人不會多載一個網站。
+   - 高度由裡面的網站回報（postMessage：{ type: "market-embed", height }），iframe 跟著長高，整頁只有一條捲軸。
+   - 換到別的單元時通知它（{ type: "market-embed-visible", visible }），裡面在播的東西會停下來。
+   - 深淺色、要不要頁首頁尾，由嵌進來的網站自己處理（它讀外層 <html> 的 data-theme、聽外層的 themechange）。
+   -------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+  document.querySelectorAll(".app-embed[data-src]").forEach((box) => {
+    const unit = box.closest("section.unit");
+    let frame = null;
+    const shown = () => !unit || !unit.hidden;
+    const tell = () => {
+      if (frame && frame.contentWindow) frame.contentWindow.postMessage({ type: "market-embed-visible", visible: shown() }, location.origin);
+    };
+    const load = () => {
+      if (frame || !shown()) return;
+      frame = document.createElement("iframe");
+      frame.className = "app-frame";
+      frame.title = box.dataset.title || "";
+      frame.setAttribute("scrolling", "no");
+      frame.src = box.dataset.src;
+      box.append(frame);
+    };
+    window.addEventListener("message", (e) => {
+      if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin) return;
+      const d = e.data || {};
+      if (d.type !== "market-embed" || !(d.height > 0)) return;
+      frame.style.height = d.height + "px";
+      box.classList.add("is-ready");
+    });
+    if (unit) new MutationObserver(() => { load(); tell(); }).observe(unit, { attributes: true, attributeFilter: ["hidden"] });
+    load();
+  });
+})();
+
+/* --------------------------------------------------------------------------
    課堂練習的左右兩台筆電（.lab-duo，Mac｜Windows）：讓學生自己選。
    - 滑鼠在左半邊，Mac 亮起來；右半邊，Windows 亮起來（.lab-side 加 is-on，另一台 is-off）。
      中間那一帶（44%–56%）看滑鼠往哪邊移動：往左 Mac、往右 Windows，所以「往左移就是 Mac」。

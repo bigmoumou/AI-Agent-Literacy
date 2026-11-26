@@ -21,7 +21,10 @@
     seed: window.MarketSim?.OFFICIAL_SEEDS?.[0] ?? null,
     customDay: null,
   };
-  try { state.decisionText = sessionStorage.getItem(decisionKey) || ""; } catch {}
+  // 已套用的決策檔存在這個瀏覽器（localStorage：重新整理、關掉再開都還在；單獨開的市集頁和嵌在週次頁裡的是同一份）。
+  // 2026-11-26 以前存在 sessionStorage，那一份也讀得到。
+  try { state.decisionText = localStorage.getItem(decisionKey) || sessionStorage.getItem(decisionKey) || ""; } catch {}
+  const embedded = document.documentElement.dataset.embed === "1";
 
   function t(key, vars) {
     const strings = window.MARKET_STRINGS || {};
@@ -55,8 +58,9 @@
     Object.assign(state, patch);
     if (textChanged) {
       try {
-        if (state.decisionText) sessionStorage.setItem(decisionKey, state.decisionText);
-        else sessionStorage.removeItem(decisionKey);
+        if (state.decisionText) localStorage.setItem(decisionKey, state.decisionText);
+        else localStorage.removeItem(decisionKey);
+        sessionStorage.removeItem(decisionKey);
       } catch {}
     }
     if (decisionChanged) emit("decision", state.decision);
@@ -157,7 +161,7 @@
     document.querySelectorAll("[data-market-text]").forEach(el => {
       el.textContent = t(el.dataset.marketText);
     });
-    document.getElementById("market-week").href = schedule.week_url || "../";
+    document.getElementById("market-week").href = schedule.week_url || "../#market";
     const version = window.MarketSim?.VERSION;
     const versionLabel = document.getElementById("market-version");
     versionLabel.hidden = !version;
@@ -176,6 +180,18 @@
       paintTheme();
       document.dispatchEvent(new CustomEvent("themechange"));
     });
+    if (embedded) {
+      // 嵌在週次頁裡：深淺色跟著課程網站右上角的按鈕（它在外層的 document 送出 themechange）
+      try {
+        const outer = window.parent.document;
+        outer.addEventListener("themechange", () => {
+          const picked = outer.documentElement.dataset.theme;
+          const dark = picked ? picked === "dark" : window.parent.matchMedia("(prefers-color-scheme: dark)").matches;
+          theme.theme = dark ? "dark" : "light";
+          document.dispatchEvent(new CustomEvent("themechange"));
+        });
+      } catch {}
+    }
     systemTheme.addEventListener("change", () => {
       if (!theme.theme) {
         paintTheme();
@@ -220,6 +236,7 @@
       refs.get(id).button.focus();
     });
     window.addEventListener("hashchange", route);
+    if (embedded) initEmbed(list);
     ready = true;
     route();
     if (schedule.revealed === true) {
@@ -234,6 +251,58 @@
       };
       document.head.append(script);
     }
+  }
+
+  /* 嵌在週次頁裡（index.html 開頭的小段程式判斷，網址帶 ?embed=1）：
+     - 分頁列右邊多一行小字：第幾回合、引擎版本、「開新分頁」（單獨打開這個網站，畫面比較大）。
+     - 內容多高就告訴外層多高（postMessage），外層把 iframe 調成一樣高，所以沒有第二條捲軸。
+     - 外層換到別的單元時會通知（market-embed-visible），這裡把目前的分頁收起來（市集的播放會停），回來再顯示。
+     - 記住上次停在哪個分頁（這個瀏覽器分頁關掉前），重新整理後回到同一個。 */
+  function initEmbed(list) {
+    const tabKey = "market-embed-tab";
+    const meta = document.createElement("p");
+    meta.className = "market-embed-meta";
+    const round = document.createElement("span");
+    round.textContent = t("app.embedRound");
+    const version = document.createElement("span");
+    version.className = "market-version";
+    version.textContent = window.MarketSim?.VERSION ? t("app.version", { version: window.MarketSim.VERSION }) : "";
+    const open = document.createElement("a");
+    open.href = location.pathname;
+    open.target = "_blank";
+    open.rel = "noopener";
+    open.textContent = t("app.openTab");
+    meta.append(round, version, open);
+    list.after(meta);
+
+    if (!tabs.includes(location.hash.slice(1).split("/")[0])) {
+      try {
+        const saved = sessionStorage.getItem(tabKey);
+        if (tabs.includes(saved)) history.replaceState(null, "", "#" + saved);
+      } catch {}
+    }
+    let lastHeight = 0;
+    const report = () => {
+      const height = Math.ceil(document.body.getBoundingClientRect().height);
+      if (height === lastHeight) return;
+      lastHeight = height;
+      window.parent.postMessage({ type: "market-embed", height }, location.origin);
+    };
+    new ResizeObserver(report).observe(document.body);
+    on("tab", id => {
+      open.href = location.pathname + "#" + id;
+      try { sessionStorage.setItem(tabKey, id); } catch {}
+      report();
+    });
+    let shown = true;
+    window.addEventListener("message", event => {
+      if (event.origin !== location.origin || event.source !== window.parent) return;
+      if (event.data?.type !== "market-embed-visible" || Boolean(event.data.visible) === shown) return;
+      shown = Boolean(event.data.visible);
+      const module = mounted.has(activeTab) ? modules.get(activeTab) : null;
+      if (shown) module?.show?.();
+      else module?.hide?.();
+    });
   }
 
   document.addEventListener("DOMContentLoaded", init);

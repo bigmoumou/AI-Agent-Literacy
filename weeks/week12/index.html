@@ -23,7 +23,14 @@
 <script src="../../assets/course.js" defer></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f6efdc'/%3E%3Cpath d='M9.5 24v-5M16 24v-9M22.5 24V8' stroke='%238a5400' stroke-width='4.2'/%3E%3C/svg%3E">
 <style>
-  #market .market-entry { display: block; text-decoration: none; }
+  /* 題目這一格：市集網站直接嵌在裡面（.app-embed 的樣式在 assets/week.css）。網站只有中文，
+     所以英文、越南文版把翻譯好的說明和重點排在網站前面；中文版相反，網站在前。 */
+  #market { display: flex; flex-direction: column; }
+  #market .app-brief { padding-top: clamp(1.4rem, 4vw, 2.4rem); border-top: 1px solid var(--line); }
+  #market .app-brief .lab-intro { margin-top: 0; }
+  #market .app-brief .points { padding-top: clamp(1.4rem, 4vw, 2.2rem); }
+  :root:lang(en) #market .app-brief, :root:lang(vi) #market .app-brief { order: 1; padding-top: 0; padding-bottom: clamp(2rem, 5vw, 3rem); border-top: 0; }
+  :root:lang(en) #market .app-embed, :root:lang(vi) #market .app-embed { order: 2; }
 </style>
 </head>
 <body data-root="../../">
@@ -131,16 +138,14 @@
       </ol>
     </section>
 
-    <section class="unit" id="market" data-thumb="thumb.jpg" aria-labelledby="market-title">
+    <section class="unit unit-app" id="market" data-thumb="thumb.jpg" aria-labelledby="market-title">
       <h2 class="unit-title" id="market-title"><span class="unit-num" data-ui="video.task" data-n="03">題目</span><span data-i18n data-zh-hans="圣诞市集总负责人" data-en="Christmas Market Manager" data-vi="Quản lý chợ Giáng sinh">聖誕市集總召</span></h2>
-      <div class="film">
-        <a class="player market-entry" href="market/">
-          <img class="still" src="poster.jpg" alt="" width="1920" height="1080">
-          <span class="hw-acts"><span data-i18n data-zh-hans="进入市集 →" data-en="Open the market →" data-vi="Vào chợ →">進入市集 →</span></span>
-        </a>
+      <div class="app-embed" data-src="market/?embed=1" data-title="聖誕市集總召">
+        <noscript><a class="hw-dl" href="market/" data-i18n data-zh-hans="进入市集 →" data-en="Open the market →" data-vi="Vào chợ →">進入市集 →</a></noscript>
       </div>
-      <p class="lab-intro" data-i18n data-zh-hans="你是圣诞市集美食区的总负责人，要带领 AI 为 6 个摊位编写一份经营决策文件。网站上的数字孪生会模拟市集的运行，让你用去年的 6 天试验方案。正式成绩用今年开幕周的 5 天计算，开幕周数据下周才公布。" data-en="You manage the Christmas market food area. Lead an AI team to write a decision file for six stalls. The website’s digital twin simulates how the market runs, so you can try your plan on six days from last year. The official score uses five days from this year’s opening week, and that data will be released next week." data-vi="Bạn quản lý khu ẩm thực chợ Giáng sinh. Hãy dẫn dắt một đội AI viết tệp quyết định cho 6 gian hàng. Bản sao số trên trang web mô phỏng cách chợ vận hành, để bạn thử phương án với 6 ngày của năm ngoái. Điểm chính thức tính trên 5 ngày trong tuần khai mạc năm nay. Dữ liệu tuần khai mạc sẽ được công bố vào tuần sau.">你是聖誕市集美食區的總召，要帶著 AI 為 6 個攤位寫一份經營決策檔。網站上的數位孿生會模擬市集運作，讓你用去年的 6 天試方案。正式成績用今年開幕週的 5 天算，開幕週資料下週才公布。</p>
-      <p class="lab-note"><a class="hw-dl" href="files/market-starter.zip" download data-i18n data-zh-hans="下载入门包" data-en="Download the starter pack" data-vi="Tải gói khởi đầu">下載起始包</a></p>
+      <div class="app-brief">
+        <p class="lab-intro" data-i18n data-zh-hans="你是圣诞市集美食区的总负责人，要带领 AI 为 6 个摊位编写一份经营决策文件。网站上的数字孪生会模拟市集的运行，让你用去年的 6 天试验方案。正式成绩用今年开幕周的 5 天计算，开幕周数据下周才公布。" data-en="You manage the Christmas market food area. Lead an AI team to write a decision file for six stalls. The website’s digital twin simulates how the market runs, so you can try your plan on six days from last year. The official score uses five days from this year’s opening week, and that data will be released next week." data-vi="Bạn quản lý khu ẩm thực chợ Giáng sinh. Hãy dẫn dắt một đội AI viết tệp quyết định cho 6 gian hàng. Bản sao số trên trang web mô phỏng cách chợ vận hành, để bạn thử phương án với 6 ngày của năm ngoái. Điểm chính thức tính trên 5 ngày trong tuần khai mạc năm nay. Dữ liệu tuần khai mạc sẽ được công bố vào tuần sau.">你是聖誕市集美食區的總召，要帶著 AI 為 6 個攤位寫一份經營決策檔。網站上的數位孿生會模擬市集運作，讓你用去年的 6 天試方案。正式成績用今年開幕週的 5 天算，開幕週資料下週才公布。</p>
+        <p class="lab-note"><a class="hw-dl" href="files/market-starter.zip" download data-i18n data-zh-hans="下载入门包" data-en="Download the starter pack" data-vi="Tải gói khởi đầu">下載起始包</a></p>
       <ol class="points">
         <li><p data-i18n data-zh-hans="提交一份 &lt;code&gt;decision.json&lt;/code&gt;，其中要有你的昵称、你预测的回合成绩，以及你的方案最怕遇到的情况。" data-en="Submit one &lt;code&gt;decision.json&lt;/code&gt; file. Include your nickname, your predicted round score, and the situation you think your plan is most vulnerable to." data-vi="Nộp một tệp &lt;code&gt;decision.json&lt;/code&gt; có biệt danh của bạn, điểm vòng thi bạn dự đoán và tình huống mà phương án của bạn dễ gặp khó khăn nhất.">交一份 <code>decision.json</code>，裡面要有你的暱稱、你預測的回合成績，以及你的方案最怕遇到的情況。</p></li>
         <li><p data-i18n data-zh-hans="去年的 6 天是&lt;strong&gt;训练数据（training data）&lt;/strong&gt;，今年开幕周的 5 天是&lt;strong&gt;测试数据（testing data）&lt;/strong&gt;。目前只公布测试数据的指纹（SHA-256）。下周拿到数据文件后，计算并比对指纹，就能确认文件未被修改。" data-en="The six days from last year are &lt;strong&gt;training data&lt;/strong&gt;. The five days from this year’s opening week are &lt;strong&gt;testing data&lt;/strong&gt;. For now, only the testing file’s SHA-256 fingerprint is public. When the file is released next week, calculate its fingerprint and compare it with the published one to verify that the file hasn’t changed." data-vi="Sáu ngày của năm ngoái là &lt;strong&gt;dữ liệu huấn luyện (training data)&lt;/strong&gt;. Năm ngày trong tuần khai mạc năm nay là &lt;strong&gt;dữ liệu kiểm thử (testing data)&lt;/strong&gt;. Hiện chỉ công bố dấu vân tay SHA-256 của tệp kiểm thử. Khi có tệp vào tuần sau, bạn có thể tính dấu vân tay của tệp và đối chiếu để kiểm tra tệp có bị thay đổi không.">去年的 6 天是<strong>訓練資料（training data）</strong>，今年開幕週的 5 天是<strong>測試資料（testing data）</strong>。目前只公開測試資料的指紋（SHA-256）。下週拿到資料檔後，算出它的指紋並比對，就能確認檔案沒被改過。</p></li>
@@ -150,6 +155,7 @@
         <li><p data-i18n data-zh-hans="&lt;strong&gt;回合成绩＝0.7 × 每天正式分数的平均值＋0.3 × 最差一天的正式分数。&lt;/strong&gt;只顾平均表现的方案，会被表现最差的那一天拉低成绩。" data-en="&lt;strong&gt;Round score = 0.7 × average official daily score + 0.3 × lowest official daily score.&lt;/strong&gt; If you focus only on the average, a bad day can pull your score down." data-vi="&lt;strong&gt;Điểm vòng thi = 0,7 × điểm chính thức trung bình của các ngày + 0,3 × điểm chính thức của ngày thấp nhất.&lt;/strong&gt; Nếu chỉ chú ý đến điểm trung bình, kết quả của ngày tệ nhất có thể kéo điểm vòng thi xuống."><strong>回合成績＝0.7 × 每天正式分數的平均＋0.3 × 最差一天的正式分數。</strong>只顧平均的方案，會在表現最差的那一天被拉低成績。</p></li>
         <li><p data-i18n data-zh-hans="这个模型仅用于教学模拟，分数只反映方案在模型中的表现。" data-en="This model is for teaching. Its scores describe how plans perform within the simulation." data-vi="Mô hình này dùng để học. Điểm chỉ phản ánh kết quả của phương án trong mô phỏng.">這個模型僅供教學模擬，分數只反映方案在模型裡的表現。</p></li>
       </ol>
+      </div>
     </section>
 
     <nav class="pager" id="pager" data-week="12" aria-label="其他週次" data-ui-attr="aria-label:pager.label"></nav>

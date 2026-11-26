@@ -633,9 +633,12 @@
           decisionStatusEl.textContent = t("custom.usingCurrentAnon");
           decisionStatusEl.dataset.state = "";
         }
+        // 輸入區改了還沒按「套用」：執行時用的仍是已套用的那一份，提醒一下
+        if (app.decisionDraft?.dirty()) decisionStatusEl.textContent += t("custom.draftDirty");
       }
 
       app.on("decision", paintDecisionStatus);
+      app.decisionDraft?.on(paintDecisionStatus);
 
       async function ensureDayWithPar(p) {
         const day = buildDayObject(p);
