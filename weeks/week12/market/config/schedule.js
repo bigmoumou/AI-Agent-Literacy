@@ -7,7 +7,7 @@ window.MARKET_SCHEDULE = {
   deadline_r1: "",
   reveal_r1: "",
   revealed: false,
-  test_sha256: "1a908a274a830a17d179009fb4d460ad11bfd3326fd392fc66a286232128f154",
+  test_sha256: "89183aca8d6be641608a2dac34937002f3db3dc0d91e4a08d8f9dba593e46f83",
   starter_url: "../files/market-starter.zip",
   week_url: "../",
 };

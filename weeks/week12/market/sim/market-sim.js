@@ -1,6 +1,6 @@
 /*
  * market-sim.js  聖誕市集總召 模擬器（第 1 回合 s1）
- * 版本：s1.0.0（見 MarketSim.VERSION；任何會改變結果的修改都要改版本號）
+ * 版本：s1.1.0（見 MarketSim.VERSION；任何會改變結果的修改都要改版本號）
  *
  * 這是教學用模型，不是真實市集的預測。
  *
@@ -26,7 +26,7 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = 's1.0.0';
+  var VERSION = 's1.1.0';
   var ROUND = 's1';
   var OFFICIAL_SEEDS = [1201, 1202, 1203, 1204, 1205];
 
@@ -63,7 +63,7 @@
     segments: [
       { id: 'M1', name: '主走道 M1', a: 'W', b: 'P1', length: 10, capacity: 45, rect: { x: 0, y: 13, w: 10, h: 10 } },
       { id: 'M2', name: '主走道 M2', a: 'P1', b: 'P2', length: 12, capacity: 55, rect: { x: 10, y: 13, w: 12, h: 10 } },
-      { id: 'M3', name: '主走道 M3', a: 'P2', b: 'P3', length: 12, capacity: 55, rect: { x: 22, y: 13, w: 12, h: 10 } },
+      { id: 'M3', name: '主走道 M3', a: 'P2', b: 'P3', length: 12, capacity: 45, rect: { x: 22, y: 13, w: 12, h: 10 } },
       { id: 'M4', name: '主走道 M4', a: 'P3', b: 'PF', length: 8, capacity: 40, rect: { x: 34, y: 13, w: 8, h: 10 } },
       { id: 'M5', name: '主走道 M5', a: 'PF', b: 'E', length: 22, capacity: 100, rect: { x: 42, y: 13, w: 22, h: 10 } }
     ],
@@ -146,44 +146,44 @@
     category_names: { alcohol: '酒類', hot_drink: '無酒精熱飲', meal: '正餐', sweet: '甜點零食', savory: '鹹零食' },
     types: [
       stype('mulled_wine', '熱紅酒', { hot: true }, [30, 45, 60], 15, [1800, 3000, 4500], [
-        item('mulled_wine_cup', '熱紅酒', 'alcohol', 42, 120, 130, 10, { cap_chapter: 150 }),
-        item('fruit_punch_cup', '熱水果茶', 'hot_drink', 22, 70, 90, 6)
+        item('mulled_wine_cup', '熱紅酒', 'alcohol', 42, 120, 130, 16, { cap_chapter: 150 }),
+        item('fruit_punch_cup', '熱水果茶', 'hot_drink', 22, 70, 90, 10)
       ]),
       stype('hot_cider', '熱蘋果酒', { hot: true }, [25, 40, 55], 15, [1600, 2800, 4200], [
-        item('hot_cider_cup', '熱蘋果酒', 'alcohol', 38, 110, 130, 10),
-        item('apple_juice_cup', '熱蘋果汁', 'hot_drink', 20, 60, 80, 6)
+        item('hot_cider_cup', '熱蘋果酒', 'alcohol', 38, 110, 130, 16),
+        item('apple_juice_cup', '熱蘋果汁', 'hot_drink', 20, 60, 80, 10)
       ]),
       stype('hot_cocoa', '熱可可', { hot: true, kids: true }, [20, 30, 40], 10, [1400, 2400, 3600], [
-        item('hot_cocoa_cup', '熱可可', 'hot_drink', 24, 75, 95, 6),
-        item('marshmallow_cocoa', '棉花糖可可', 'hot_drink', 30, 90, 110, 8)
+        item('hot_cocoa_cup', '熱可可', 'hot_drink', 24, 75, 95, 10),
+        item('marshmallow_cocoa', '棉花糖可可', 'hot_drink', 30, 90, 110, 13)
       ]),
       stype('gingerbread', '薑餅', { kids: true, snack: true }, [3, 5, 8], 2, [800, 1400, 2200], [
-        item('gingerbread_man', '薑餅人', 'sweet', 18, 60, 80, 5),
-        item('gingerbread_kit', '彩繪薑餅組', 'sweet', 40, 120, 150, 8)
+        item('gingerbread_man', '薑餅人', 'sweet', 18, 60, 80, 8),
+        item('gingerbread_kit', '彩繪薑餅組', 'sweet', 40, 120, 150, 13)
       ]),
       stype('bratwurst', '德國香腸', { meat_meal: true }, [40, 55, 70], 20, [2200, 3600, 5200], [
-        item('bratwurst_bun', '香腸堡', 'meal', 48, 130, 160, 11, { meat: true }),
-        item('currywurst', '咖哩香腸', 'meal', 44, 120, 150, 10, { meat: true })
+        item('bratwurst_bun', '香腸堡', 'meal', 48, 130, 160, 18, { meat: true }),
+        item('currywurst', '咖哩香腸', 'meal', 44, 120, 150, 16, { meat: true })
       ]),
       stype('baked_potato', '烤馬鈴薯', { veg_meal: true }, [35, 50, 65], 20, [2000, 3200, 4800], [
-        item('baked_potato', '烤馬鈴薯', 'meal', 30, 95, 120, 10),
-        item('cheese_potato', '起司烤馬鈴薯', 'meal', 38, 115, 140, 11)
+        item('baked_potato', '烤馬鈴薯', 'meal', 30, 95, 120, 16),
+        item('cheese_potato', '起司烤馬鈴薯', 'meal', 38, 115, 140, 18)
       ]),
       stype('veggie_soup', '蔬菜濃湯', { hot: true, veg_meal: true }, [25, 35, 45], 15, [1500, 2500, 3800], [
-        item('veggie_soup_bowl', '蔬菜濃湯', 'meal', 26, 85, 110, 8),
-        item('bread_soup_bowl', '麵包盅濃湯', 'meal', 36, 110, 135, 10)
+        item('veggie_soup_bowl', '蔬菜濃湯', 'meal', 26, 85, 110, 13),
+        item('bread_soup_bowl', '麵包盅濃湯', 'meal', 36, 110, 135, 16)
       ]),
       stype('roasted_chestnut', '糖炒栗子', { snack: true }, [10, 15, 20], 5, [1200, 2000, 3000], [
-        item('chestnut_bag', '糖炒栗子', 'savory', 35, 100, 120, 5),
-        item('chestnut_bag_large', '大包栗子', 'savory', 60, 160, 200, 5)
+        item('chestnut_bag', '糖炒栗子', 'savory', 35, 100, 120, 8),
+        item('chestnut_bag_large', '大包栗子', 'savory', 60, 160, 200, 8)
       ]),
       stype('churros', '吉拿棒', { kids: true, kids_chapter: false, snack: true }, [35, 50, 65], 20, [1800, 3000, 4400], [
-        item('churros', '吉拿棒', 'sweet', 22, 70, 90, 8),
-        item('choco_churros', '巧克力吉拿棒', 'sweet', 28, 85, 105, 10)
+        item('churros', '吉拿棒', 'sweet', 22, 70, 90, 13),
+        item('choco_churros', '巧克力吉拿棒', 'sweet', 28, 85, 105, 16)
       ]),
       stype('pretzel', '扭結麵包', { snack: true }, [10, 15, 20], 5, [1000, 1800, 2800], [
-        item('pretzel', '扭結麵包', 'savory', 20, 65, 85, 5),
-        item('cheese_pretzel', '起司扭結麵包', 'savory', 28, 85, 105, 6)
+        item('pretzel', '扭結麵包', 'savory', 20, 65, 85, 8),
+        item('cheese_pretzel', '起司扭結麵包', 'savory', 28, 85, 105, 10)
       ])
     ]
   };
@@ -253,7 +253,7 @@
     }
   };
 
-  var COSTS = { budget: 130000, wage_per_slot: 110, restock_fee: 200, emergency_fee: 400, emergency_markup_pct: 130,
+  var COSTS = { budget: 180000, wage_per_slot: 110, restock_fee: 200, emergency_fee: 400, emergency_markup_pct: 130,
     emergency_delay_min: 10, emergency_max: 3, second_window_per_min: 15 };
 
   var LIMITS = { staff_max: 4, menu_max: 2, menu_min: 1, rules_max: 3, restock_max: 3, price_min: 10, price_max: 500, price_step: 5,
@@ -264,8 +264,8 @@
     // 規則 time >= HH:MM 可以寫的範圍；第 3 條第 4 項：每一攤每晚至少營業的時段數（引擎不強制，稽查查）
     rule_time_from: '16:00', rule_time_to: '22:00', min_open_slots: 8 };
 
-  var SCORING = { weights10: { profit: 400, satisfaction: 300, safety: 200, waste: 100 }, ref_headroom_per_visitor: 25,
-    safety_fire_weight: 4, safety_full_minutes: 120, waste_full_pct: 25,
+  var SCORING = { weights10: { profit: 400, satisfaction: 300, safety: 200, waste: 100 }, ref_headroom_per_visitor: 40,
+    safety_fire_weight: 4, safety_full_minutes: 60, waste_full_pct: 25,
     violation_points10: 80, round_mean_pct: 70, round_min_pct: 30,
     // 「最怕的情況」的公開標準：大雨＝雨量 >= heavy_rain_mm；點燈提前＝點燈早於 normal_lighting（寒流看 LIMITS.cold_temp_c）
     heavy_rain_mm: 5, normal_lighting: '18:30' };

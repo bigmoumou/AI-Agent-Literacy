@@ -33,10 +33,10 @@ MARKET_DATA.days = [
     },
     "groups": [],
     "par": {
-      "base_profit": 57022,
-      "ref_profit": 82647
+      "base_profit": 46220,
+      "ref_profit": 87220
     },
-    "sim_version": "s1.0.0"
+    "sim_version": "s1.1.0"
   },
   {
     "id": "2025-12-04",
@@ -71,10 +71,10 @@ MARKET_DATA.days = [
     },
     "groups": [],
     "par": {
-      "base_profit": 71614,
-      "ref_profit": 98889
+      "base_profit": 56168,
+      "ref_profit": 99808
     },
-    "sim_version": "s1.0.0"
+    "sim_version": "s1.1.0"
   },
   {
     "id": "2025-12-05",
@@ -109,10 +109,10 @@ MARKET_DATA.days = [
     },
     "groups": [],
     "par": {
-      "base_profit": 118772,
-      "ref_profit": 154072
+      "base_profit": 90959,
+      "ref_profit": 147439
     },
-    "sim_version": "s1.0.0"
+    "sim_version": "s1.1.0"
   },
   {
     "id": "2025-12-06",
@@ -147,10 +147,10 @@ MARKET_DATA.days = [
     },
     "groups": [],
     "par": {
-      "base_profit": 157932,
-      "ref_profit": 203507
+      "base_profit": 119717,
+      "ref_profit": 192637
     },
-    "sim_version": "s1.0.0"
+    "sim_version": "s1.1.0"
   },
   {
     "id": "2025-12-07",
@@ -185,10 +185,10 @@ MARKET_DATA.days = [
     },
     "groups": [],
     "par": {
-      "base_profit": 152388,
-      "ref_profit": 194588
+      "base_profit": 116793,
+      "ref_profit": 184313
     },
-    "sim_version": "s1.0.0"
+    "sim_version": "s1.1.0"
   },
   {
     "id": "2025-12-10",
@@ -223,10 +223,10 @@ MARKET_DATA.days = [
     },
     "groups": [],
     "par": {
-      "base_profit": 75469,
-      "ref_profit": 104344
+      "base_profit": 60042,
+      "ref_profit": 106242
     },
-    "sim_version": "s1.0.0"
+    "sim_version": "s1.1.0"
   }
 ];
 MARKET_DATA.baseline = {
@@ -472,7 +472,7 @@ MARKET_DATA.last_year_best = {
       "slot": "F1",
       "type": "churros",
       "equipment": 2,
-      "queue": "south",
+      "queue": "west",
       "menu": [
         {
           "item": "churros",
@@ -484,7 +484,9 @@ MARKET_DATA.last_year_best = {
         }
       ],
       "staff": [
-        2,
+        1,
+        4,
+        3,
         2,
         1,
         2,
@@ -493,42 +495,20 @@ MARKET_DATA.last_year_best = {
         2,
         2,
         2,
-        2,
-        2,
-        2
+        1
       ],
       "stock": {
-        "churros": 230,
-        "choco_churros": 210
+        "churros": 260,
+        "choco_churros": 250
       },
-      "restock": [
-        {
-          "at": "19:00",
-          "item": "choco_churros",
-          "qty": 50
-        },
-        {
-          "at": "20:00",
-          "item": "choco_churros",
-          "qty": 30
-        }
-      ],
-      "rules": [
-        {
-          "when": "queue >= 14",
-          "then": "close_queue"
-        },
-        {
-          "when": "time >= 21:15",
-          "then": "stop_item choco_churros"
-        }
-      ]
+      "restock": [],
+      "rules": []
     },
     {
       "slot": "F2",
       "type": "mulled_wine",
       "equipment": 2,
-      "queue": "east",
+      "queue": "south",
       "menu": [
         {
           "item": "mulled_wine_cup",
@@ -536,31 +516,36 @@ MARKET_DATA.last_year_best = {
         },
         {
           "item": "fruit_punch_cup",
-          "price": 90
+          "price": 85
         }
       ],
       "staff": [
+        3,
+        4,
+        2,
+        3,
+        2,
+        3,
         2,
         2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
+        4,
         2,
         2,
         2
       ],
       "stock": {
-        "mulled_wine_cup": 390,
-        "fruit_punch_cup": 150
+        "mulled_wine_cup": 290,
+        "fruit_punch_cup": 100
       },
       "restock": [
         {
-          "at": "17:30",
+          "at": "20:30",
           "item": "mulled_wine_cup",
+          "qty": 80
+        },
+        {
+          "at": "16:30",
+          "item": "fruit_punch_cup",
           "qty": 50
         }
       ],
@@ -572,13 +557,17 @@ MARKET_DATA.last_year_best = {
         {
           "when": "time >= 21:20",
           "then": "close_queue"
+        },
+        {
+          "when": "stock fruit_punch_cup <= 25",
+          "then": "emergency_restock fruit_punch_cup 80"
         }
       ]
     },
     {
       "slot": "F3",
       "type": "roasted_chestnut",
-      "equipment": 2,
+      "equipment": 3,
       "queue": "east",
       "menu": [
         {
@@ -591,28 +580,38 @@ MARKET_DATA.last_year_best = {
         }
       ],
       "staff": [
+        4,
         2,
-        2,
-        2,
-        2,
-        2,
-        2,
+        0,
+        4,
+        3,
+        3,
+        3,
         1,
-        1,
-        2,
-        2,
-        2,
-        2
+        3,
+        3,
+        3,
+        1
       ],
       "stock": {
-        "chestnut_bag": 130,
-        "chestnut_bag_large": 160
+        "chestnut_bag": 120,
+        "chestnut_bag_large": 190
       },
       "restock": [
         {
+          "at": "19:00",
+          "item": "chestnut_bag",
+          "qty": 80
+        },
+        {
           "at": "18:30",
           "item": "chestnut_bag_large",
-          "qty": 110
+          "qty": 50
+        },
+        {
+          "at": "19:00",
+          "item": "chestnut_bag",
+          "qty": 30
         }
       ],
       "rules": []
@@ -621,40 +620,35 @@ MARKET_DATA.last_year_best = {
       "slot": "F4",
       "type": "bratwurst",
       "equipment": 1,
-      "queue": "east",
+      "queue": "west",
       "menu": [
         {
-          "item": "bratwurst_bun",
-          "price": 135
-        },
-        {
           "item": "currywurst",
-          "price": 130
+          "price": 125
         }
       ],
       "staff": [
+        3,
+        0,
+        3,
+        3,
+        0,
         1,
         1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        0
+        2,
+        2,
+        3,
+        0,
+        1
       ],
       "stock": {
-        "bratwurst_bun": 150,
-        "currywurst": 30
+        "currywurst": 80
       },
       "restock": [],
       "rules": [
         {
-          "when": "queue >= 6",
-          "then": "close_queue"
+          "when": "time >= 21:20",
+          "then": "stop_item currywurst"
         }
       ]
     },
@@ -666,37 +660,32 @@ MARKET_DATA.last_year_best = {
       "menu": [
         {
           "item": "veggie_soup_bowl",
-          "price": 95
+          "price": 100
         },
         {
           "item": "bread_soup_bowl",
-          "price": 115
+          "price": 125
         }
       ],
       "staff": [
+        0,
+        3,
+        4,
         1,
-        2,
-        2,
-        2,
-        2,
-        2,
+        4,
+        4,
+        3,
         2,
         2,
         1,
-        2,
         2,
         2
       ],
       "stock": {
-        "veggie_soup_bowl": 220,
-        "bread_soup_bowl": 190
+        "veggie_soup_bowl": 180,
+        "bread_soup_bowl": 80
       },
       "restock": [
-        {
-          "at": "16:30",
-          "item": "veggie_soup_bowl",
-          "qty": 30
-        },
         {
           "at": "17:00",
           "item": "bread_soup_bowl",
@@ -706,19 +695,29 @@ MARKET_DATA.last_year_best = {
           "at": "17:30",
           "item": "veggie_soup_bowl",
           "qty": 80
+        },
+        {
+          "at": "20:00",
+          "item": "veggie_soup_bowl",
+          "qty": 30
         }
       ],
-      "rules": []
+      "rules": [
+        {
+          "when": "queue >= 2",
+          "then": "open_second_window"
+        }
+      ]
     },
     {
       "slot": "F6",
       "type": "hot_cocoa",
       "equipment": 1,
-      "queue": "west",
+      "queue": "east",
       "menu": [
         {
           "item": "hot_cocoa_cup",
-          "price": 85
+          "price": 90
         },
         {
           "item": "marshmallow_cocoa",
@@ -726,27 +725,27 @@ MARKET_DATA.last_year_best = {
         }
       ],
       "staff": [
+        0,
+        1,
+        0,
+        3,
+        1,
+        0,
+        2,
         1,
         1,
         1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
+        0,
+        3
       ],
       "stock": {
-        "hot_cocoa_cup": 290,
-        "marshmallow_cocoa": 200
+        "hot_cocoa_cup": 100,
+        "marshmallow_cocoa": 100
       },
       "restock": [],
       "rules": [
         {
-          "when": "queue >= 6",
+          "when": "queue >= 11",
           "then": "close_queue"
         }
       ]
