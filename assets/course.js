@@ -306,6 +306,33 @@
         },
       },
     },
+    // Week 12：由 製作/week12/tools/site_week12.py 產生
+    12: {
+      status: "ready",
+      href: "weeks/week12/",
+      thumb: "weeks/week12/thumb.jpg",
+      still: "weeks/week12/poster.jpg",
+      title: "一個人，帶一隊 AI：換你當主管",
+      summary: "換你當主管：在 Codex 開三個對話窗（管理者、執行者 A、執行者 B），交辦、驗收，做出一本雙北聖誕市集的電子立體卡。",
+      meta: "1 支影片・共 4 分 18 秒",
+      i18n: {
+        "zh-Hans": {
+          title: "一个人，带一队 AI：换你当主管",
+          summary: "换你当主管：在 Codex 开三个对话窗（管理者、执行者 A、执行者 B），交办、验收，做出一本双北圣诞市集的电子立体卡。",
+          meta: "1 个视频・共 4 分 18 秒",
+        },
+        en: {
+          title: "One Person Leads an AI Team: Your Turn to Be the Supervisor",
+          summary: "Your turn to be the supervisor: open three chats in Codex (Manager, Executor A, Executor B), assign the work, check the results, and make a pop-up card of Christmas markets in Taipei and New Taipei.",
+          meta: "1 video · 4 min 18 s in total",
+        },
+        vi: {
+          title: "Một người dẫn dắt một đội AI: đến lượt bạn làm quản lý",
+          summary: "Đến lượt bạn làm quản lý: mở ba cuộc trò chuyện trong Codex (Quản lý, Người thực hiện A, Người thực hiện B), giao việc, nghiệm thu và làm một tấm thiệp nổi về chợ Giáng sinh ở Đài Bắc và Tân Bắc.",
+          meta: "1 video · tổng cộng 4 phút 18 giây",
+        },
+      },
+    },
   };
 
   // 英文版（2026-10-22）：有 thumbEn／stillEn 的週次，英文介面的首頁膠捲、全部週次清單、換頁列用英文封面。
