@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<script>
+  // 課程網址：舊的 github.io 和 learning-analytics-tools.pages.dev（2026-10-21 改名前）都轉到 ai-agent-literacy.pages.dev 的同一頁，保留 #t= 等片段
+  if (location.hostname.endsWith("github.io") || /(^|\.)learning-analytics-tools\.pages\.dev$/.test(location.hostname)) {
+    location.replace("https://ai-agent-literacy.pages.dev" + (location.pathname.replace(/^\/(Learning-Analytics-Tools|AI-Agent-Literacy)(?=\/|$)/, "") || "/") + location.search + location.hash);
+  }
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2026 雙北聖誕市集・電子立體卡</title>
+<meta name="description" content="一本攤開在木桌上的立體書：從現在到年底，哪裡有聖誕市集？">
+<!-- Week 12 影片 01 的範例「2026 雙北聖誕市集・電子立體卡」（2026-11-26）：原始檔在 製作/week12/01-ai-team/card，用 製作/week12/01-ai-team/site/site_copy.py 複製過來 -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="author" content="JUNHAO CHEN">
+<meta name="copyright" content="© 2026 JUNHAO CHEN">
+<script src="../../../assets/i18n-strings.js"></script>
+<script src="../../../assets/i18n.js"></script>
+<link rel="stylesheet" href="style.css">
+<style>.copy { position: fixed; right: 12px; bottom: 6px; z-index: 5; font: 10px/1.4 "Noto Sans TC", sans-serif; color: #cbb89a; opacity: .7; pointer-events: none; }</style>
+</head>
+<body>
+
+<!-- 共用的紙紋濾鏡和陰影漸層（所有紙片都用這一份） -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="paperTex" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="11" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0.26 0 0 0 0.86  0.26 0 0 0 0.86  0.26 0 0 0 0.86  0 0 0 0 1" result="g"/>
+      <feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+      <feBlend in="SourceGraphic" in2="gc" mode="multiply"/>
+    </filter>
+    <linearGradient id="aoGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a0d06" stop-opacity="0"/>
+      <stop offset="1" stop-color="#1a0d06" stop-opacity="0.2"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="copy">Copyright © 2026 JUNHAO CHEN</div>
+<main class="stage" id="stage" data-kind="cover">
+  <div class="scene3d" id="scene3d">
+    <div class="tilt" id="tilt">
+      <div class="book" id="book">
+        <div class="book-shadow"></div>
+        <div class="board"></div>
+        <div class="edge-front"></div>
+        <section class="page page-left" id="pageLeft" aria-label="左頁">
+          <div class="host"></div>
+          <div class="cast"></div>
+        </section>
+        <section class="page page-right" id="pageRight" aria-label="右頁">
+          <div class="host"></div>
+          <div class="shadows"></div>
+          <div class="cast"></div>
+          <div class="pop"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手機直式：文字改放在場景下面這張紙上 -->
+  <section class="sheet" id="sheet" aria-label="這一頁的說明"><div class="host"></div></section>
+
+  <nav class="controls" aria-label="翻頁">
+    <button type="button" class="nav-btn" id="btnPrev" aria-label="上一頁">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>上一頁</span>
+    </button>
+    <p class="indicator" id="indicator" aria-live="polite">第 1 / 1 頁</p>
+    <button type="button" class="nav-btn" id="btnNext" aria-label="下一頁">
+      <span>下一頁</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </nav>
+</main>
+
+<noscript><p class="nojs">這張立體卡需要開啟 JavaScript 才能翻頁。</p></noscript>
+
+<script src="data/markets.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
