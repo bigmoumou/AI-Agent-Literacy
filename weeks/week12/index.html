@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>
+  // 課程網址：舊的 github.io 和 learning-analytics-tools.pages.dev（2026-10-21 改名前）都轉到 ai-agent-literacy.pages.dev 的同一頁，保留 #t= 等片段
+  if (location.hostname.endsWith("github.io") || /(^|\.)learning-analytics-tools\.pages\.dev$/.test(location.hostname)) {
+    location.replace("https://ai-agent-literacy.pages.dev" + (location.pathname.replace(/^\/(Learning-Analytics-Tools|AI-Agent-Literacy)(?=\/|$)/, "") || "/") + location.search + location.hash);
+  }
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n data-zh-hans="Week 12｜一个人，带一队 AI：圣诞市集总负责人" data-en="Week 12 | One Person Leads an AI Team: Christmas Market Manager" data-vi="Tuần 12 | Một người dẫn dắt một đội AI: Quản lý chợ Giáng sinh">Week 12｜一個人，帶一隊 AI：聖誕市集總召</title>
+<meta name="description" content="Week 12：一個人帶一隊 AI，為聖誕市集美食區寫經營決策檔。用去年的資料模擬方案，正式成績用今年開幕週的資料計算。" data-i18n-attr="content" data-zh-hans="Week 12：一个人带一队 AI，为圣诞市集美食区编写经营决策文件。用去年的数据模拟方案，正式成绩用今年开幕周的数据计算。" data-en="Week 12: lead an AI team and write an operating plan for the Christmas market food area. Try it on last year’s data. Your official score uses this year’s opening week." data-vi="Tuần 12: dẫn dắt một đội AI và viết tệp quyết định vận hành khu ẩm thực chợ Giáng sinh. Dùng dữ liệu năm ngoái để chạy thử phương án. Điểm chính thức dựa trên dữ liệu tuần khai mạc năm nay.">
+<meta name="author" content="JUNHAO CHEN">
+<meta name="copyright" content="© 2026 JUNHAO CHEN">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="../../assets/week.css">
+<!-- 多語系要比其他程式先載入（不要 defer） -->
+<script src="../../assets/i18n-strings.js"></script>
+<script src="../../assets/i18n.js"></script>
+<script src="../../assets/course.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f6efdc'/%3E%3Cpath d='M9.5 24v-5M16 24v-9M22.5 24V8' stroke='%238a5400' stroke-width='4.2'/%3E%3C/svg%3E">
+<style>
+  #market .market-entry { display: block; text-decoration: none; }
+</style>
+</head>
+<body data-root="../../">
+<div class="page">
+  <header class="top">
+    <a class="brand" href="../../">
+      <span class="brand-name">AI Agent Literacy</span>
+      <span class="brand-sub" data-ui="brand.sub">學習分析工具・NTNU・Week 1 – 16</span>
+    </a>
+    <a class="pill nav-works" href="../../works/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5zm9 0h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5zm-9 9h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5v-5a.5.5 0 0 1 .5-.5zm9 0h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5v-5a.5.5 0 0 1 .5-.5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-ui="nav.works">作品集</span></a>
+    <a class="pill icon-only nav-gh" href="https://github.com/bigmoumou/AI-Agent-Literacy" aria-label="GitHub 原始碼" data-ui-attr="aria-label:home.github"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-3.1 19.1c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.3-3.3-1.3-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.2-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.2-.4-1.2.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.8-2.3 4.7-4.5 4.9.4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.8 9.8 0 0 0 12 2.2z"/></svg></a>
+    <button class="pill icon-only" id="themeBtn" type="button">深色</button>
+  </header>
+
+  <main>
+    <div class="head">
+      <p class="kicker"><span class="dot" aria-hidden="true"></span>WEEK 12</p>
+      <h1 data-i18n data-zh-hans="&lt;span class=&quot;np&quot;&gt;一个人，带一队 AI：&lt;/span&gt;&lt;wbr&gt;&lt;span class=&quot;np&quot;&gt;圣诞市集总负责人&lt;/span&gt;" data-en="One Person Leads an AI Team: Christmas Market Manager" data-vi="Một người dẫn dắt một đội AI: Quản lý chợ Giáng sinh"><span class="np">一個人，帶一隊 AI：</span><wbr><span class="np">聖誕市集總召</span></h1>
+      <p class="lede" data-i18n data-zh-hans="这周你要带一队 AI 完成同一个任务：为圣诞市集的美食区制订一份经营方案。你负责分工、核对数据来源，并用市集模拟器检查合并后的方案能否运行。" data-en="This week you’ll lead an AI team on one task: make an operating plan for the Christmas market food area. Divide the work, check your data sources, and use the market simulator to see how the combined plan works." data-vi="Tuần này bạn dẫn dắt một đội AI cùng làm một việc: lập phương án vận hành khu ẩm thực chợ Giáng sinh. Bạn phân công, kiểm tra nguồn dữ liệu rồi dùng bộ mô phỏng chợ để xem phương án sau khi ghép lại có chạy được không.">這週你要帶一隊 AI 做同一件事：替聖誕市集的美食區訂一份經營方案。你負責分工、核對資料來源，並用市集模擬器看合在一起的方案能不能運作。</p>
+    </div>
+
+    <!-- 由 製作/week12/tools/site_week12.py 產生。新增影片時在 UNITS 裡把影片放在題目前。 -->
+
+    <section class="unit unit-lab" id="market" data-thumb="thumb.jpg" aria-labelledby="market-title">
+      <h2 class="unit-title" id="market-title"><span class="unit-num" data-ui="video.task" data-n="1">題目</span><span data-i18n data-zh-hans="圣诞市集总负责人" data-en="Christmas Market Manager" data-vi="Quản lý chợ Giáng sinh">聖誕市集總召</span></h2>
+      <div class="film">
+        <a class="player market-entry" href="market/">
+          <img class="still" src="poster.jpg" alt="" width="1920" height="1080">
+          <span class="hw-acts"><span data-i18n data-zh-hans="进入市集 →" data-en="Open the market →" data-vi="Vào chợ →">進入市集 →</span></span>
+        </a>
+      </div>
+      <p class="lab-intro" data-i18n data-zh-hans="你是圣诞市集美食区的总负责人，要带领 AI 为 6 个摊位编写一份经营决策文件。网站上的数字孪生会模拟市集的运行，让你用去年的 6 天试验方案。正式成绩用今年开幕周的 5 天计算，开幕周数据下周才公布。" data-en="You manage the Christmas market food area. Lead an AI team to write a decision file for six stalls. The website’s digital twin simulates how the market runs, so you can try your plan on six days from last year. The official score uses five days from this year’s opening week, and that data will be released next week." data-vi="Bạn quản lý khu ẩm thực chợ Giáng sinh. Hãy dẫn dắt một đội AI viết tệp quyết định cho 6 gian hàng. Bản sao số trên trang web mô phỏng cách chợ vận hành, để bạn thử phương án với 6 ngày của năm ngoái. Điểm chính thức tính trên 5 ngày trong tuần khai mạc năm nay. Dữ liệu tuần khai mạc sẽ được công bố vào tuần sau.">你是聖誕市集美食區的總召，要帶著 AI 為 6 個攤位寫一份經營決策檔。網站上的數位孿生會模擬市集運作，讓你用去年的 6 天試方案。正式成績用今年開幕週的 5 天算，開幕週資料下週才公布。</p>
+      <p class="lab-note"><a class="hw-dl" href="files/market-starter.zip" download data-i18n data-zh-hans="下载入门包" data-en="Download the starter pack" data-vi="Tải gói khởi đầu">下載起始包</a></p>
+      <ol class="points">
+        <li><p data-i18n data-zh-hans="提交一份 &lt;code&gt;decision.json&lt;/code&gt;，其中要有你的昵称、你预测的回合成绩，以及你的方案最怕遇到的情况。" data-en="Submit one &lt;code&gt;decision.json&lt;/code&gt; file. Include your nickname, your predicted round score, and the situation you think your plan is most vulnerable to." data-vi="Nộp một tệp &lt;code&gt;decision.json&lt;/code&gt; có biệt danh của bạn, điểm vòng thi bạn dự đoán và tình huống mà phương án của bạn dễ gặp khó khăn nhất.">交一份 <code>decision.json</code>，裡面要有你的暱稱、你預測的回合成績，以及你的方案最怕遇到的情況。</p></li>
+        <li><p data-i18n data-zh-hans="去年的 6 天是&lt;strong&gt;训练数据（training data）&lt;/strong&gt;，今年开幕周的 5 天是&lt;strong&gt;测试数据（testing data）&lt;/strong&gt;。目前只公布测试数据的指纹（SHA-256）。下周拿到数据文件后，计算并比对指纹，就能确认文件未被修改。" data-en="The six days from last year are &lt;strong&gt;training data&lt;/strong&gt;. The five days from this year’s opening week are &lt;strong&gt;testing data&lt;/strong&gt;. For now, only the testing file’s SHA-256 fingerprint is public. When the file is released next week, calculate its fingerprint and compare it with the published one to verify that the file hasn’t changed." data-vi="Sáu ngày của năm ngoái là &lt;strong&gt;dữ liệu huấn luyện (training data)&lt;/strong&gt;. Năm ngày trong tuần khai mạc năm nay là &lt;strong&gt;dữ liệu kiểm thử (testing data)&lt;/strong&gt;. Hiện chỉ công bố dấu vân tay SHA-256 của tệp kiểm thử. Khi có tệp vào tuần sau, bạn có thể tính dấu vân tay của tệp và đối chiếu để kiểm tra tệp có bị thay đổi không.">去年的 6 天是<strong>訓練資料（training data）</strong>，今年開幕週的 5 天是<strong>測試資料（testing data）</strong>。目前只公開測試資料的指紋（SHA-256）。下週拿到資料檔後，算出它的指紋並比對，就能確認檔案沒被改過。</p></li>
+        <li><p data-i18n data-zh-hans="网站上的&lt;strong&gt;模拟分数&lt;/strong&gt;方便你比较方案。就像 Week 10 讲的，前端检查是为了方便，后端检查才算数。老师会用同一套模拟器和稽查程序计算正式成绩。" data-en="The website shows &lt;strong&gt;simulation scores&lt;/strong&gt; to help you compare plans. Remember Week 10: front-end checks are for convenience, and back-end checks are what count. Your instructor uses the same simulator plus an audit program to calculate the official score." data-vi="Trang web hiển thị &lt;strong&gt;điểm mô phỏng&lt;/strong&gt; để bạn dễ so sánh các phương án. Nhớ nguyên tắc ở Tuần 10: kiểm tra ở front-end để tiện sử dụng, kết quả kiểm tra ở back-end mới được tính. Giảng viên dùng cùng bộ mô phỏng và thêm chương trình kiểm tra quy định để tính điểm chính thức.">網站上的<strong>模擬分數</strong>方便你比較方案。呼應 Week 10，前端的檢查是為了方便，後端的檢查才算數。老師會用同一套模擬器加上稽查程式，算出正式成績。</p></li>
+        <li><p data-i18n data-zh-hans="&lt;strong&gt;预审&lt;/strong&gt;只检查格式、计划支出和额定用电。通过预审后，你仍要带领 AI 把规章写成检查程序，确认方案合规。" data-en="The &lt;strong&gt;pre-check&lt;/strong&gt; covers only file format, planned spending, and rated power use. After it passes, work with your AI team to turn the rules into checks and verify that your plan complies." data-vi="Bước &lt;strong&gt;kiểm tra sơ bộ&lt;/strong&gt; chỉ xem định dạng, chi phí dự kiến và công suất điện định mức. Qua bước này, bạn vẫn cần cùng AI chuyển các quy định thành phép kiểm tra để xác nhận phương án tuân thủ."><strong>預審</strong>只檢查格式、預定支出和額定用電。通過預審後，你仍要帶著 AI 把規章寫成檢查，確認方案合規。</p></li>
+        <li><p data-i18n data-zh-hans="这份数据和现实世界一样不完美。文件可能过期，示例也可能不合规。" data-en="Like real-world data, these materials can be imperfect. Documents may be out of date, and examples may break the rules." data-vi="Dữ liệu này cũng có chỗ chưa hoàn hảo như ngoài đời. Tài liệu có thể đã cũ và ví dụ có thể vi phạm quy định.">這份資料和真實世界一樣不完美。文件可能過期，範例也可能不合規。</p></li>
+        <li><p data-i18n data-zh-hans="&lt;strong&gt;回合成绩＝0.7 × 每天正式分数的平均值＋0.3 × 最差一天的正式分数。&lt;/strong&gt;只顾平均表现的方案，会被表现最差的那一天拉低成绩。" data-en="&lt;strong&gt;Round score = 0.7 × average official daily score + 0.3 × lowest official daily score.&lt;/strong&gt; If you focus only on the average, a bad day can pull your score down." data-vi="&lt;strong&gt;Điểm vòng thi = 0,7 × điểm chính thức trung bình của các ngày + 0,3 × điểm chính thức của ngày thấp nhất.&lt;/strong&gt; Nếu chỉ chú ý đến điểm trung bình, kết quả của ngày tệ nhất có thể kéo điểm vòng thi xuống."><strong>回合成績＝0.7 × 每天正式分數的平均＋0.3 × 最差一天的正式分數。</strong>只顧平均的方案，會在表現最差的那一天被拉低成績。</p></li>
+        <li><p data-i18n data-zh-hans="这个模型仅用于教学模拟，分数只反映方案在模型中的表现。" data-en="This model is for teaching. Its scores describe how plans perform within the simulation." data-vi="Mô hình này dùng để học. Điểm chỉ phản ánh kết quả của phương án trong mô phỏng.">這個模型僅供教學模擬，分數只反映方案在模型裡的表現。</p></li>
+      </ol>
+    </section>
+
+    <nav class="pager" id="pager" data-week="12" aria-label="其他週次" data-ui-attr="aria-label:pager.label"></nav>
+  </main>
+
+  <footer class="foot">
+    <span>Learning Analytics Tools Implementation Applications (NTNU)</span>
+    <span><span data-ui="footer.copyright">Copyright © 2026 JUNHAO CHEN・程式碼 MIT・內容 CC BY-NC-SA 4.0</span> <a class="foot-lic" href="https://github.com/bigmoumou/AI-Agent-Literacy#授權" data-ui="footer.license" data-ui-attr="href:footer.licenseUrl">授權說明</a></span>
+    <a href="../../" data-ui="nav.home">回到課程首頁</a>
+  </footer>
+</div>
+
+<!-- 先 hls.js、再 video.js（播放、片段、#t= 連結都在 video.js） -->
+<script src="../../assets/vendor/hls.light.min.js"></script>
+<script src="../../assets/video.js"></script>
+</body>
+</html>

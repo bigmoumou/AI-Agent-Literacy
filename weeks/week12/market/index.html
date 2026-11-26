@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <script>
+    // 課程網址：舊的 github.io 和 learning-analytics-tools.pages.dev（2026-10-21 改名前）都轉到 ai-agent-literacy.pages.dev 的同一頁，保留 #t= 等片段
+    if (location.hostname.endsWith("github.io") || /(^|\.)learning-analytics-tools\.pages\.dev$/.test(location.hostname)) {
+      location.replace("https://ai-agent-literacy.pages.dev" + (location.pathname.replace(/^\/(Learning-Analytics-Tools|AI-Agent-Literacy)(?=\/|$)/, "") || "/") + location.search + location.hash);
+    }
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>聖誕市集總召｜Week 12</title>
+  <!-- 原始檔位於 製作/week12/market/site/，發布工具為 製作/week12/tools/site_copy.py -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="author" content="JUNHAO CHEN">
+  <meta name="copyright" content="© 2026 JUNHAO CHEN">
+  <script src="../../../assets/i18n-strings.js"></script>
+  <script src="../../../assets/i18n.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/market.css">
+  <link rel="stylesheet" href="css/tab-market.css">
+  <link rel="stylesheet" href="css/tab-extra.css">
+  <script>
+    try {
+      // 聖誕市集是夜晚的場景：預設深色。使用者在這個網站自己切過淺色才用淺色（不跟課程網站的主題走）。
+      document.documentElement.dataset.theme = localStorage.getItem("market-theme") === "light" ? "light" : "dark";
+    } catch { document.documentElement.dataset.theme = "dark"; }
+  </script>
+  <script defer src="js/strings.js"></script>
+  <script defer src="sim/market-sim.js"></script>
+  <script defer src="data/days.js"></script>
+  <script defer src="data/docs.js"></script>
+  <script defer src="config/schedule.js"></script>
+  <script defer src="js/app.js"></script>
+  <script defer src="js/decision-input.js"></script>
+  <script defer src="js/render.js"></script>
+  <script defer src="js/tab-brief.js"></script>
+  <script defer src="js/tab-market.js"></script>
+  <script defer src="js/tab-rules.js"></script>
+  <script defer src="js/tab-custom.js"></script>
+  <script defer src="js/tab-grades.js"></script>
+</head>
+<body>
+  <header class="market-top">
+    <div class="market-brand">
+      <h1 data-market-text="app.title"></h1>
+      <p data-market-text="app.subtitle"></p>
+    </div>
+    <a class="market-link market-back" id="market-week" href="../" data-market-text="app.back"></a>
+    <div class="market-top-end">
+      <button class="market-quiet" id="market-theme" type="button"></button>
+      <span class="market-version" id="market-version"></span>
+    </div>
+  </header>
+  <main class="market-main">
+    <nav class="market-tabs" id="market-tabs" role="tablist"></nav>
+    <div id="market-panels"></div>
+  </main>
+  <footer class="foot">
+    <p class="site-copy">Copyright © 2026 JUNHAO CHEN・程式碼 MIT・內容 CC BY-NC-SA 4.0</p>
+  </footer>
+</body>
+</html>

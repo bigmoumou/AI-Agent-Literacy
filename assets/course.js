@@ -306,6 +306,33 @@
         },
       },
     },
+    // Week 12：由 製作/week12/tools/site_week12.py 產生
+    12: {
+      status: "ready",
+      href: "weeks/week12/",
+      thumb: "weeks/week12/thumb.jpg",
+      still: "weeks/week12/poster.jpg",
+      title: "一個人，帶一隊 AI：聖誕市集總召",
+      summary: "帶一隊 AI 為聖誕市集美食區訂方案，用去年的 6 天試跑。正式成績用今年開幕週的 5 天算。",
+      meta: "1 個題目・聖誕市集的數位孿生",
+      i18n: {
+        "zh-Hans": {
+          title: "一个人，带一队 AI：圣诞市集总负责人",
+          summary: "带一队 AI 为圣诞市集美食区制订方案，用去年的 6 天试跑。正式成绩用今年开幕周的 5 天计算。",
+          meta: "1 个任务・圣诞市集的数字孪生",
+        },
+        en: {
+          title: "One Person Leads an AI Team: Christmas Market Manager",
+          summary: "Lead an AI team to plan a Christmas market food area and try the plan on six days from last year. Official scoring uses five days from this year’s opening week.",
+          meta: "1 assignment · Christmas market digital twin",
+        },
+        vi: {
+          title: "Một người dẫn dắt một đội AI: Quản lý chợ Giáng sinh",
+          summary: "Dẫn dắt một đội AI lập phương án cho khu ẩm thực chợ Giáng sinh và chạy thử với 6 ngày của năm ngoái. Điểm chính thức tính trên 5 ngày trong tuần khai mạc năm nay.",
+          meta: "1 đề bài · Bản sao số của chợ Giáng sinh",
+        },
+      },
+    },
   };
 
   // 英文版（2026-10-22）：有 thumbEn／stillEn 的週次，英文介面的首頁膠捲、全部週次清單、換頁列用英文封面。
