@@ -7,6 +7,8 @@
   --btn: rgba(17, 17, 17, .06);
   --btn-hover: rgba(17, 17, 17, .12);
   --accent: #7d4d00;
+  --glow-ink: #a35f00;
+  --glow: rgba(232, 160, 30, .8);
   --film: #0d0c0b;
   --hole: #ebe9e4;
   --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
@@ -21,7 +23,7 @@
   :root:not([data-theme="light"]) {
     --bg: #070707; --ink: #f1efe9; --ink-2: #b9b6ae; --ink-3: #9b988f;
     --line: rgba(241, 239, 233, .2); --btn: rgba(241, 239, 233, .07); --btn-hover: rgba(241, 239, 233, .14);
-    --accent: #f0b545; --film: #151412; --hole: #d9d6ce;
+    --accent: #f0b545; --glow-ink: #ffe7ad; --glow: rgba(240, 181, 69, .9); --film: #151412; --hole: #d9d6ce;
     color-scheme: dark;
   }
 }
@@ -29,7 +31,7 @@
 :root[data-theme="dark"] {
   --bg: #070707; --ink: #f1efe9; --ink-2: #b9b6ae; --ink-3: #9b988f;
   --line: rgba(241, 239, 233, .2); --btn: rgba(241, 239, 233, .07); --btn-hover: rgba(241, 239, 233, .14);
-  --accent: #f0b545; --film: #151412; --hole: #d9d6ce;
+  --accent: #f0b545; --glow-ink: #ffe7ad; --glow: rgba(240, 181, 69, .9); --film: #151412; --hole: #d9d6ce;
   color-scheme: dark;
 }
 
@@ -124,6 +126,20 @@ textarea { width: 100%; resize: vertical; }
 .market-tabs button[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 700; }
 .market-tabs button:hover:not(:disabled) { background: transparent; color: var(--accent); }
 .market-tabs button:focus-visible { outline-offset: -2px; }
+/* 還沒打開過的分頁：字比較亮，並且一個接一個慢慢亮起來再暗下去，讓人知道這一排可以按。
+   打開過的那一個（.is-seen）就回到平常的樣子。
+   發亮的是疊在字上面的另一份字，動畫只改它的透明度，瀏覽器不用每一格重排或重畫。 */
+.market-tab-label { position: relative; display: inline-block; }
+.market-tab-glow {
+  position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  color: var(--glow-ink); text-shadow: 0 0 .5em var(--glow), 0 0 1.05em var(--glow);
+}
+.market-tabs button:not(.is-seen):not([aria-selected="true"]) { color: var(--ink); }
+.market-tabs button:not(.is-seen):not([aria-selected="true"]) .market-tab-glow {
+  animation: market-tab-glow 3.4s ease-in-out calc(var(--i, 0) * .42s) infinite;
+}
+.market-tabs button:hover .market-tab-glow { animation: none; }
+@keyframes market-tab-glow { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 .market-panel { min-width: 0; margin-top: clamp(1.35rem, 4vw, 2.6rem); animation: market-enter 160ms var(--ease); }
 @keyframes market-enter { from { opacity: .55; } to { opacity: 1; } }
 .foot {
@@ -226,7 +242,12 @@ th { font-weight: 700; }
 :root[data-embed] .market-main {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; width: 100%; padding: 0 6px 1.5rem;
 }
-:root[data-embed] .market-tabs { padding-inline: 0; }
+/* 分頁列往左右各多出 6px（外層留的那一圈），給第一個、最後一個分頁的光暈用：可以左右滑的容器會把超出去的部分裁掉。
+   底線改用背景畫，左右各縮 6px，仍然和下面的內容對齊。 */
+:root[data-embed] .market-tabs {
+  margin-inline: -6px; padding-inline: 6px; border-bottom-color: transparent;
+  background: linear-gradient(var(--line), var(--line)) 6px 100% / calc(100% - 12px) 1px no-repeat border-box;
+}
 :root[data-embed] #market-panels { grid-column: 1 / -1; min-width: 0; }
 .market-embed-meta {
   display: flex; align-items: center; gap: 0 .9rem; margin: 0; padding-inline-start: 1.5rem;
@@ -256,6 +277,8 @@ th { font-weight: 700; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  .market-tabs button .market-tab-glow { animation: none !important; }
+  .market-tabs button:not(.is-seen):not([aria-selected="true"]) .market-tab-glow { opacity: .55; }
 }
 @media print {
   :root, :root[data-theme="dark"] { --bg: #fff; --ink: #111; --ink-2: #333; --line: #aaa; --accent: #111; color-scheme: light; }

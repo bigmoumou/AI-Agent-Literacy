@@ -103,6 +103,7 @@
         panel.hidden = !selected;
         button.setAttribute("aria-selected", selected);
         button.tabIndex = selected ? 0 : -1;
+        if (selected) button.classList.add("is-seen");   // 打開過的分頁不再發光
       }
       const selectedButton = refs.get(id).button;
       const bounds = selectedButton.getBoundingClientRect();
@@ -208,7 +209,17 @@
       button.type = "button";
       button.id = "market-tab-" + id;
       button.setAttribute("role", "tab");
-      button.textContent = t("tab." + id);
+      // 字有兩層：下面是平常的字，上面是發亮的同一份字（不唸給讀屏聽），樣式只改上層的透明度
+      const label = document.createElement("span");
+      label.className = "market-tab-label";
+      label.textContent = t("tab." + id);
+      const glow = document.createElement("span");
+      glow.className = "market-tab-glow";
+      glow.setAttribute("aria-hidden", "true");
+      glow.textContent = label.textContent;
+      label.append(glow);
+      button.append(label);
+      button.style.setProperty("--i", tabs.indexOf(id));
       const panel = document.createElement("section");
       panel.id = "market-panel-" + id;
       panel.className = "market-panel";
