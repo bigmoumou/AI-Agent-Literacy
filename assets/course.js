@@ -314,22 +314,22 @@
       still: "weeks/week12/poster.jpg",
       title: "一個人，帶一隊 AI：聖誕市集總召",
       summary: "帶一隊 AI 為聖誕市集美食區訂方案，用去年的 6 天試跑。正式成績用今年開幕週的 5 天算。",
-      meta: "2 支影片・共 9 分 40 秒・1 個題目",
+      meta: "2 支影片＋1 支補充・共 12 分 31 秒・1 個題目",
       i18n: {
         "zh-Hans": {
           title: "一个人，带一队 AI：圣诞市集总负责人",
           summary: "带一队 AI 为圣诞市集美食区制订方案，用去年的 6 天试跑。正式成绩用今年开幕周的 5 天计算。",
-          meta: "2 个视频・共 9 分 40 秒・1 个任务",
+          meta: "2 个视频＋1 个补充・共 12 分 31 秒・1 个任务",
         },
         en: {
           title: "One Person Leads an AI Team: Christmas Market Manager",
           summary: "Lead an AI team to plan a Christmas market food area and try the plan on six days from last year. Official scoring uses five days from this year’s opening week.",
-          meta: "2 videos · 9 min 40 s in total · 1 assignment",
+          meta: "2 videos + 1 extra · 12 min 31 s in total · 1 assignment",
         },
         vi: {
           title: "Một người dẫn dắt một đội AI: Quản lý chợ Giáng sinh",
           summary: "Dẫn dắt một đội AI lập phương án cho khu ẩm thực chợ Giáng sinh và chạy thử với 6 ngày của năm ngoái. Điểm chính thức tính trên 5 ngày trong tuần khai mạc năm nay.",
-          meta: "2 video · tổng cộng 9 phút 40 giây · 1 đề bài",
+          meta: "2 video + 1 bổ sung · tổng cộng 12 phút 31 giây · 1 đề bài",
         },
       },
     },
