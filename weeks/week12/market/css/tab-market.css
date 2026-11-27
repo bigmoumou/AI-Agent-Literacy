@@ -50,6 +50,20 @@
   0%, 30% { background: color-mix(in srgb, var(--accent) 24%, transparent); }
   100% { background: transparent; }
 }
+/* 展開編輯區的那顆按鈕（放入我的決策檔／更換決策檔／修正決策檔）：一直亮著暖金色的光，讓人知道決策檔從這裡換。
+   老師 2026-11-27：「更換決策檔 按鈕也要發光 直接恆亮」。固定的光，不閃、不動（和分頁列那種慢慢閃的不一樣），
+   顏色和分頁列的光同一組（--glow）。編輯區展開時這顆變成「收起」，那時回到平常的樣子，
+   免得搶走編輯區裡「套用並重跑」的注意。 */
+.mk-dec-open[aria-expanded="false"] {
+  color: var(--accent); border-color: var(--accent);
+  background: color-mix(in srgb, var(--glow) 14%, var(--btn));
+  text-shadow: 0 0 .7em color-mix(in srgb, var(--glow) 65%, transparent);
+  box-shadow: 0 0 .95rem -.1rem var(--glow), inset 0 0 .7rem -.35rem var(--glow);
+}
+.mk-dec-open[aria-expanded="false"]:hover { background: color-mix(in srgb, var(--glow) 24%, var(--btn-hover)); }
+/* 嵌在週次頁裡時，這一頁左右只比內容多 6px（assets/week.css 的 .app-frame），光暈大約 14px，貼著右邊會被裁成一條直線：
+   按鈕往內讓 8px。展開、收起都讓，按鈕才不會跳。 */
+:root[data-embed] .mk-dec-open { margin-inline-end: 8px; }
 .mk-dec-panel { padding: .5rem 0 1.2rem; border-bottom: 1px solid var(--line); }
 .mk-dayinfo { font-size: .86rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .mk-dayinfo-top { margin-top: -.2rem; }

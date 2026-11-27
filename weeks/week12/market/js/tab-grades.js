@@ -49,18 +49,19 @@
     const meanWeight = ((scoring.round_mean_pct ?? 70) / 100).toFixed(1);
     const minWeight = ((scoring.round_min_pct ?? 30) / 100).toFixed(1);
 
-    const deadlineText = schedule.deadline_r1 || t("grades.timePending");
-    const revealText = schedule.reveal_r1 || t("grades.timePending");
+    // 截止和揭曉的時間：config/schedule.js 有填才出現那一列（和題目分頁一樣；老師 2026-11-27：沒填時那兩列「不需要」）。
+    const dates = [
+      ["grades.deadline", "extra-grades-deadline", schedule.deadline_r1],
+      ["grades.revealTime", "extra-grades-reveal-time", schedule.reveal_r1],
+    ].map(([key, id, value]) => [key, id, String(value || "").trim()]).filter(([, , value]) => value);
+    const dateRows = dates.map(([key, id]) => `<div><dt>${t(key)}</dt><dd id="${id}"></dd></div>`).join("");
     const sha = String(schedule.test_sha256 || "").trim();
 
     el.innerHTML = `
       <section class="extra-section extra-pending-hero">
         <h2>${t("grades.pendingHeading")}</h2>
         <p class="extra-lead">${t("grades.pendingLead")}</p>
-        <dl class="market-dates">
-          <div><dt>${t("grades.deadline")}</dt><dd id="extra-grades-deadline"></dd></div>
-          <div><dt>${t("grades.revealTime")}</dt><dd id="extra-grades-reveal-time"></dd></div>
-        </dl>
+        ${dates.length ? `<dl class="market-dates">${dateRows}</dl>` : ""}
       </section>
 
       <section class="extra-section extra-two-col">
@@ -90,8 +91,7 @@
       </section>
     `;
 
-    el.querySelector("#extra-grades-deadline").textContent = deadlineText;
-    el.querySelector("#extra-grades-reveal-time").textContent = revealText;
+    dates.forEach(([, id, value]) => { el.querySelector("#" + id).textContent = value; });
     const shaEl = el.querySelector("#extra-pending-sha");
     const copyBtn = el.querySelector("#extra-copy-sha");
     const copyStatus = el.querySelector("#extra-copy-status");
