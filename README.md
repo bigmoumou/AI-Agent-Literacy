@@ -105,7 +105,7 @@ All 29 walking-map sites from the first class are in the [student gallery](https
 | Week 12 | [01 Your Turn to Be the Supervisor: Leading an AI Team](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=en#01-ai-team) (in Chinese) | 4:18 |
 | | [02 Taking Your Team into the Christmas Market](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=en#02-market-team) (in Chinese) | 5:22 |
 | | [Extra 1 Brooks's Law: Would Ten Chats Be Faster?](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=en#s2-team-size) (in Chinese) | 2:54 |
-| | [Extra 2 Worst Case: Both Average 76, Yet the Scores Are 12 Points Apart](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=en#s3-worst-day) (in Chinese) | 2:27 |
+| | [Extra 2 Worst Case: Both Average 76, Yet the Scores Are 12 Points Apart](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=en#s3-worst-day) (in Chinese) | 2:26 |
 | | [Extra 3 Overfitting: You Scored 80 Last Year. Will You Score 80 This Year?](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=en#s1-overfitting) (in Chinese) | 2:51 |
 
 **Topics covered**: AI coding agents (OpenAI Codex, Claude Code), giving clear instructions, approvals and permission modes, models, tokens and usage, working folders and the terminal, `AGENTS.md` and the context window, the built-in browser, GitHub and Mermaid, verification checklists (`VERIFY.md`), switching models mid-task (GPT-6 Luna → GPT-6.1 Sol), the Codex agent loop and automatic compaction, test-driven development, `PLANS.md` and `TESTS.md`, mutation testing, user stories, branches and pull requests, and GitHub issues.
@@ -249,7 +249,7 @@ Thanks to the students taking the course.
 | Week 12 | [01 換你當主管：帶一隊 AI](https://ai-agent-literacy.pages.dev/weeks/week12/#01-ai-team) | 4:18 |
 | | [02 帶這一隊進聖誕市集](https://ai-agent-literacy.pages.dev/weeks/week12/#02-market-team) | 5:22 |
 | | [補充 1 布魯克斯定律（Brooks's Law）：開十個對話窗，會不會更快？](https://ai-agent-literacy.pages.dev/weeks/week12/#s2-team-size) | 2:54 |
-| | [補充 2 最差情況（Worst case）：平均都是 76 分，成績卻差 12 分](https://ai-agent-literacy.pages.dev/weeks/week12/#s3-worst-day) | 2:27 |
+| | [補充 2 最差情況（Worst case）：平均都是 76 分，成績卻差 12 分](https://ai-agent-literacy.pages.dev/weeks/week12/#s3-worst-day) | 2:26 |
 | | [補充 3 過度配適（Overfitting）：去年拿 80 分，今年也會 80 分嗎？](https://ai-agent-literacy.pages.dev/weeks/week12/#s1-overfitting) | 2:51 |
 
 **涵蓋主題**：AI 程式助理（OpenAI Codex、Claude Code）、把事情交代清楚、核准與權限模式、模型與 token 用量、工作資料夾與終端機、`AGENTS.md` 與 context window、內建瀏覽器、GitHub 與 Mermaid、驗證清單（`VERIFY.md`）、做到一半換模型（GPT-6 Luna → GPT-6.1 Sol）、Codex 的 agent loop 與自動壓縮、測試驅動開發、`PLANS.md` 與 `TESTS.md`、突變測試（mutation testing）、user story、分支與 pull request、GitHub issue。
@@ -381,7 +381,7 @@ python -m http.server 8000
 | Week 12 | [01 换你当主管：带一队 AI](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=zh-Hans#01-ai-team) | 4:18 |
 | | [02 带这一队进圣诞市集](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=zh-Hans#02-market-team) | 5:22 |
 | | [补充 1 布鲁克斯定律（Brooks's Law）：开十个对话窗，会不会更快？](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=zh-Hans#s2-team-size) | 2:54 |
-| | [补充 2 最差情况（Worst case）：平均都是 76 分，成绩却差 12 分](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=zh-Hans#s3-worst-day) | 2:27 |
+| | [补充 2 最差情况（Worst case）：平均都是 76 分，成绩却差 12 分](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=zh-Hans#s3-worst-day) | 2:26 |
 | | [补充 3 过拟合（Overfitting）：去年拿 80 分，今年也会 80 分吗？](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=zh-Hans#s1-overfitting) | 2:51 |
 
 **涵盖主题**：AI 编程助手（OpenAI Codex、Claude Code）、把事情交代清楚、批准与权限模式、模型与 token 用量、工作文件夹与终端、`AGENTS.md` 与上下文窗口、内置浏览器、GitHub 与 Mermaid、验证清单（`VERIFY.md`）、做到一半换模型（GPT-6 Luna → GPT-6.1 Sol）、Codex 的 agent loop 与自动压缩、测试驱动开发、`PLANS.md` 与 `TESTS.md`、突变测试（mutation testing）、user story、分支与 pull request、GitHub issue。
@@ -513,7 +513,7 @@ python -m http.server 8000
 | Week 12 | [01 今度はあなたが主管：AI チームを率いる](https://ai-agent-literacy.pages.dev/weeks/week12/#01-ai-team)（中国語のみ） | 4:18 |
 | | [02 このチームでクリスマスマーケットへ](https://ai-agent-literacy.pages.dev/weeks/week12/#02-market-team)（中国語のみ） | 5:22 |
 | | [補足 1 ブルックスの法則（Brooks's Law）：チャットを 10 個開けば、もっと速くなる？](https://ai-agent-literacy.pages.dev/weeks/week12/#s2-team-size)（中国語のみ） | 2:54 |
-| | [補足 2 最悪のケース（Worst case）：平均はどちらも 76 点、なのに成績は 12 点差](https://ai-agent-literacy.pages.dev/weeks/week12/#s3-worst-day)（中国語のみ） | 2:27 |
+| | [補足 2 最悪のケース（Worst case）：平均はどちらも 76 点、なのに成績は 12 点差](https://ai-agent-literacy.pages.dev/weeks/week12/#s3-worst-day)（中国語のみ） | 2:26 |
 | | [補足 3 過学習（Overfitting）：去年 80 点なら、今年も 80 点？](https://ai-agent-literacy.pages.dev/weeks/week12/#s1-overfitting)（中国語のみ） | 2:51 |
 
 **扱うテーマ**：AI コーディングエージェント（OpenAI Codex、Claude Code）、明確な指示の出し方、承認と権限モード、モデルとトークン使用量、作業フォルダとターミナル、`AGENTS.md` とコンテキストウィンドウ、内蔵ブラウザ、GitHub と Mermaid、検証チェックリスト（`VERIFY.md`）、作業途中のモデル切り替え（GPT-6 Luna → GPT-6.1 Sol）、Codex のエージェントループと自動圧縮、テスト駆動開発、`PLANS.md` と `TESTS.md`、ミューテーションテスト、user story、ブランチと pull request、GitHub issue。
