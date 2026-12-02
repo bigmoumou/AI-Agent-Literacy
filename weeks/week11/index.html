@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>
+  // 課程網址：舊的 github.io 和 learning-analytics-tools.pages.dev（2026-10-21 改名前）都轉到 ai-agent-literacy.pages.dev 的同一頁，保留 #t= 等片段
+  if (location.hostname.endsWith("github.io") || /(^|\.)learning-analytics-tools\.pages\.dev$/.test(location.hostname)) {
+    location.replace("https://ai-agent-literacy.pages.dev" + (location.pathname.replace(/^\/(Learning-Analytics-Tools|AI-Agent-Literacy)(?=\/|$)/, "") || "/") + location.search + location.hash);
+  }
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n
+  data-zh-hans="Week 11｜让它是真的：后端、API 与登录"
+  data-en="Week 11 | Making It Real: Back-end, API and Login"
+  data-vi="Tuần 11 | Làm cho thật: back-end, API và đăng nhập">Week 11｜讓它是真的：後端、API 與登入</title>
+<meta name="description" content="Week 11：上一週的卡包和登入都放在前端，所以改得了。這週把重要的決定交給後端：app/api 是 Next.js 裡開 API 的地方，同樣是 GET，拿檔案和問窗口差在哪；抽卡和登入用 POST；後端回狀態碼和 JSON；登入成功發通行證；資料放在資料庫，只有後端拿得到。安裝和寫程式都交給 Codex。" data-i18n-attr="content"
+  data-zh-hans="Week 11：上一周的卡包和登录都放在前端，所以改得了。这周把重要的决定交给后端：app/api 是 Next.js 里开 API 的地方，同样是 GET，拿文件和问窗口差在哪；抽卡和登录用 POST；后端回状态码和 JSON；登录成功发通行证；数据放在数据库，只有后端拿得到。安装和写代码都交给 Codex。"
+  data-en="Week 11: last week&#x27;s card pack and login lived in the front-end, so they could be changed. This week the important decisions move to the back-end: app/api is where Next.js opens APIs, and a GET for a file differs from a GET that asks a window; drawing cards and logging in use POST; the back-end answers with a status code and JSON; a successful login issues a pass; data sits in a database that only the back-end can reach. Installing and writing the code are left to Codex."
+  data-vi="Tuần 11: gói thẻ và phần đăng nhập của tuần trước đều nằm ở front-end nên sửa được. Tuần này giao các quyết định quan trọng cho back-end: app/api là nơi Next.js mở API, và cùng là GET nhưng lấy tệp khác với hỏi một “cửa”; rút thẻ và đăng nhập dùng POST; back-end trả về mã trạng thái và JSON; đăng nhập thành công thì được cấp giấy thông hành; dữ liệu nằm trong cơ sở dữ liệu mà chỉ back-end tới được. Việc cài đặt và viết mã giao cho Codex.">
+<meta name="author" content="JUNHAO CHEN">
+<meta name="copyright" content="© 2026 JUNHAO CHEN">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="../../assets/week.css">
+<!-- 多語系要比其他程式先載入（不要 defer） -->
+<script src="../../assets/i18n-strings.js"></script>
+<script src="../../assets/i18n.js"></script>
+<script src="../../assets/course.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f6efdc'/%3E%3Cpath d='M9.5 24v-5M16 24v-9M22.5 24V8' stroke='%238a5400' stroke-width='4.2'/%3E%3C/svg%3E">
+</head>
+<body data-root="../../">
+<div class="page">
+  <header class="top">
+    <a class="brand" href="../../">
+      <span class="brand-name">AI Agent Literacy</span>
+      <span class="brand-sub" data-ui="brand.sub">學習分析工具・NTNU・Week 1 – 16</span>
+    </a>
+    <a class="pill nav-works" href="../../works/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5zm9 0h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5zm-9 9h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5v-5a.5.5 0 0 1 .5-.5zm9 0h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5v-5a.5.5 0 0 1 .5-.5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-ui="nav.works">作品集</span></a>
+    <a class="pill icon-only nav-gh" href="https://github.com/bigmoumou/AI-Agent-Literacy" aria-label="GitHub 原始碼" data-ui-attr="aria-label:home.github"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-3.1 19.1c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.3-3.3-1.3-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.2-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.2-.4-1.2.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.8-2.3 4.7-4.5 4.9.4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.8 9.8 0 0 0 12 2.2z"/></svg></a>
+    <button class="pill icon-only" id="themeBtn" type="button">深色</button>
+  </header>
+
+  <main>
+    <div class="head">
+      <p class="kicker"><span class="dot" aria-hidden="true"></span>WEEK 11</p>
+      <h1 data-i18n
+        data-zh-hans="让它是真的：后端、API 与登录"
+        data-en="Making It Real: Back-end, API and Login"
+        data-vi="Làm cho thật: back-end, API và đăng nhập">讓它是真的：後端、API 與登入</h1>
+      <p class="lede" data-i18n
+        data-zh-hans="上一周的小安俱乐部，卡包的概率和登录的名单都在前端，所以看得到、改得了。这周让它变成真的：重要的决定交给后端，前端和后端用 API 约定怎么说话。你会看懂一次请求的来回（GET、POST、状态码、JSON）、登录后的通行证，还有后端和数据库的分工。代码一样交给 Codex 写，你要说得出东西该放哪一边。"
+        data-en="In last week&#x27;s Xiao An Club, the odds of the card pack and the list used for login were both in the front-end, so they could be seen and changed. This week makes it real: important decisions go to the back-end, and the front-end and back-end agree on how to talk through an API. You will be able to read one round trip of a request (GET, POST, status codes, JSON), understand the pass issued after login, and tell the back-end from the database. Codex still writes the code; your job is to say which side each thing belongs on."
+        data-vi="Ở Câu lạc bộ Tiểu An tuần trước, xác suất của gói thẻ và danh sách dùng để đăng nhập đều nằm ở front-end nên xem được, sửa được. Tuần này làm cho nó thành thật: quyết định quan trọng giao cho back-end, còn front-end và back-end thỏa thuận cách nói chuyện qua API. Bạn sẽ đọc hiểu một lượt đi về của yêu cầu (GET, POST, mã trạng thái, JSON), hiểu giấy thông hành sau khi đăng nhập, và phân biệt back-end với cơ sở dữ liệu. Mã vẫn do Codex viết; việc của bạn là nói được mỗi thứ nên đặt ở bên nào.">上一週的小安俱樂部，卡包的機率和登入的名單都在前端，所以看得到、改得了。這週讓它變成真的：重要的決定交給後端，前端和後端用 API 約定怎麼說話。你會看懂一次請求的來回（GET、POST、狀態碼、JSON）、登入後的通行證，還有後端和資料庫的分工。程式一樣交給 Codex 寫，你要說得出東西該放哪一邊。</p>
+      <p class="lang-note" data-ui="video.note"></p>
+    </div>
+
+    <!-- 2026-12-03 Week 11：Next.js 後端。影片 01「抽卡的機率，誰說了算？」、影片 02「登入，怎樣才算真的？」、補充 1「API key，要放哪裡？」。原始檔在 製作/week11/。
+         這一頁由 製作/week11/tools/site_week11.py 產生（文字四種語言在 units_week11.py，可以重跑）。
+         一支影片一個 section：id 和 video/ 裡的資料夾同名；影片、片段、重點都由 assets/video.js 接起來。 -->
+
+    <section class="unit" id="01-api" aria-labelledby="u01-title">
+      <h2 class="unit-title" id="u01-title"><span class="unit-num" data-ui="video.n" data-n="01">影片 01</span><span data-i18n
+        data-zh-hans="抽卡的概率，谁说了算？API、GET、POST"
+        data-en="Who Decides the Odds? API, GET and POST"
+        data-vi="Xác suất rút thẻ do ai quyết định? API, GET và POST">抽卡的機率，誰說了算？API、GET、POST</span></h2>
+
+      <div class="film">
+        <div class="player">
+          <video controls preload="metadata" playsinline data-hls="video/01-api/hls/index.m3u8" data-poster="video/01-api/poster.jpg" width="1920" height="1080" data-ui="video.unsupported">
+            你的瀏覽器無法播放這支影片。
+          </video>
+        </div>
+      </div>
+
+      <ol class="chapters" aria-label="影片片段（點了直接跳到那一段）" data-ui-attr="aria-label:video.chapters">
+        <li><button type="button" data-t="0"><span class="k">00:00</span><span class="t" data-i18n data-zh-hans="开场" data-en="Opening" data-vi="Mở đầu">開場</span></button></li>
+        <li><button type="button" data-t="6"><span class="k">00:06</span><span class="t" data-i18n data-zh-hans="在前端作弊" data-en="Cheating in the front-end" data-vi="Gian lận ở front-end">在前端作弊</span></button></li>
+        <li><button type="button" data-t="27"><span class="k">00:27</span><span class="t" data-i18n data-zh-hans="“抽”要交给后端" data-en="The draw belongs to the back-end" data-vi="Việc “rút” phải giao cho back-end">「抽」要交給後端</span></button></li>
+        <li><button type="button" data-t="41"><span class="k">00:41</span><span class="t" data-i18n data-zh-hans="app/api：开 API 的地方" data-en="app/api: where APIs are opened" data-vi="app/api: nơi mở API">app/api：開 API 的地方</span></button></li>
+        <li><button type="button" data-t="63"><span class="k">01:03</span><span class="t" data-i18n data-zh-hans="同样是 GET，差在哪" data-en="Both are GET: what is the difference?" data-vi="Cùng là GET, khác nhau ở đâu?">同樣是 GET，差在哪</span></button></li>
+        <li><button type="button" data-t="87"><span class="k">01:27</span><span class="t" data-i18n data-zh-hans="对照：拿文件，和问窗口" data-en="Side by side: fetching a file and asking a window" data-vi="So sánh: lấy tệp và hỏi một cửa">對照：拿檔案，和問窗口</span></button></li>
+        <li><button type="button" data-t="96"><span class="k">01:36</span><span class="t" data-i18n data-zh-hans="POST：请后端做一件事" data-en="POST: asking the back-end to do something" data-vi="POST: nhờ back-end làm một việc">POST：請後端做一件事</span></button></li>
+        <li><button type="button" data-t="121"><span class="k">02:01</span><span class="t" data-i18n data-zh-hans="状态码（Status Code）" data-en="Status codes" data-vi="Mã trạng thái (status code)">狀態碼（Status Code）</span></button></li>
+        <li><button type="button" data-t="139"><span class="k">02:19</span><span class="t" data-i18n data-zh-hans="亲眼看，再作弊一次" data-en="See it yourself, then try to cheat again" data-vi="Tận mắt xem, rồi thử gian lận lần nữa">親眼看，再作弊一次</span></button></li>
+        <li><button type="button" data-t="164"><span class="k">02:44</span><span class="t" data-i18n data-zh-hans="约定写进 PLANS.md，交给 Codex" data-en="Write the contract in PLANS.md and hand it to Codex" data-vi="Ghi thỏa thuận vào PLANS.md rồi giao cho Codex">約定寫進 PLANS.md，交給 Codex</span></button></li>
+        <li><button type="button" data-t="189"><span class="k">03:09</span><span class="t" data-i18n data-zh-hans="练习：哪一条有问题？" data-en="Practice: which record is wrong?" data-vi="Luyện tập: bản ghi nào có vấn đề?">練習：哪一筆有問題？</span></button></li>
+        <li><button type="button" data-t="216"><span class="k">03:36</span><span class="t" data-i18n data-zh-hans="结尾" data-en="Wrap-up" data-vi="Kết">結尾</span></button></li>
+      </ol>
+
+
+      <ol class="points">
+        <li><p data-i18n
+          data-zh-hans="视频 02 的卡包，收藏了几张存在你的浏览器里，闪卡的概率也写在前端的代码里：打开开发者工具就改得掉。&lt;strong&gt;放在前端的，都看得到、改得了。&lt;/strong&gt;所以真的抽卡游戏把“抽”交给后端，收藏也记在后端，前端只负责把结果演得好看。"
+          data-en="In Video 02&#x27;s card pack, how many cards you have collected is stored in your browser, and the odds of a holo card are written in the front-end code: both can be changed from DevTools. &lt;strong&gt;Whatever sits in the front-end can be seen and changed.&lt;/strong&gt; A real card game therefore hands the draw to the back-end and keeps the collection there too; the front-end only makes the result look good."
+          data-vi="Ở gói thẻ của Video 02, số thẻ đã sưu tập được lưu trong trình duyệt của bạn, còn xác suất ra thẻ lấp lánh thì viết ngay trong mã front-end: mở DevTools là sửa được. &lt;strong&gt;Thứ gì đặt ở front-end thì đều xem được, sửa được.&lt;/strong&gt; Vì vậy trò rút thẻ thật giao việc “rút” cho back-end, bộ sưu tập cũng ghi ở back-end; front-end chỉ lo trình diễn kết quả cho đẹp.">影片 02 的卡包，收藏了幾張存在你的瀏覽器裡，閃卡的機率也寫在前端的程式裡：打開開發者工具就改得掉。<strong>放在前端的，都看得到、改得了。</strong>所以真的抽卡遊戲把「抽」交給後端，收藏也記在後端，前端只負責把結果演得好看。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;&lt;code&gt;app/api&lt;/code&gt; 是 Next.js 里开 API 的地方。&lt;/strong&gt;API（Application Programming Interface）是后端开给前端的窗口，收什么、回什么先讲好。&lt;code&gt;app/api&lt;/code&gt; 里每一个文件夹就是一个窗口，网址是 &lt;code&gt;/api/&lt;/code&gt; 加上文件夹的名字：&lt;code&gt;draw&lt;/code&gt; 文件夹就是 &lt;code&gt;/api/draw&lt;/code&gt;。"
+          data-en="&lt;strong&gt;&lt;code&gt;app/api&lt;/code&gt; is where Next.js opens APIs.&lt;/strong&gt; An API (Application Programming Interface) is a window the back-end opens for the front-end, with an agreement on what goes in and what comes back. Each folder inside &lt;code&gt;app/api&lt;/code&gt; is one window, and its URL is &lt;code&gt;/api/&lt;/code&gt; plus the folder name: the &lt;code&gt;draw&lt;/code&gt; folder is &lt;code&gt;/api/draw&lt;/code&gt;."
+          data-vi="&lt;strong&gt;&lt;code&gt;app/api&lt;/code&gt; là nơi Next.js mở API.&lt;/strong&gt; API (Application Programming Interface) là “cửa” mà back-end mở cho front-end, nhận gì và trả gì đều thỏa thuận trước. Mỗi thư mục trong &lt;code&gt;app/api&lt;/code&gt; là một cửa, địa chỉ là &lt;code&gt;/api/&lt;/code&gt; cộng với tên thư mục: thư mục &lt;code&gt;draw&lt;/code&gt; chính là &lt;code&gt;/api/draw&lt;/code&gt;."><strong><code>app/api</code> 是 Next.js 裡開 API 的地方。</strong>API（Application Programming Interface）是後端開給前端的窗口，收什麼、回什麼先講好。<code>app/api</code> 裡每一個資料夾就是一個窗口，網址是 <code>/api/</code> 加上資料夾的名字：<code>draw</code> 資料夾就是 <code>/api/draw</code>。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;同样是 GET，差在哪。&lt;/strong&gt;视频 01 的 GET 是把放在服务器上的文件原样拿回来（例如 &lt;code&gt;/cards.json&lt;/code&gt;）：每个人拿到的都一样，整份都看得到。有了后端，同样是 GET，可以去问窗口（例如 &lt;code&gt;/api/collection&lt;/code&gt;）：后端当下去查，再决定回什么，所以看你是谁、回的不一样，而且只回该给你的。"
+          data-en="&lt;strong&gt;Both are GET, so what is the difference?&lt;/strong&gt; The GET of Video 01 brings back a file exactly as it sits on the server (for example &lt;code&gt;/cards.json&lt;/code&gt;): everyone gets the same thing and the whole file is visible. With a back-end, a GET can also ask a window (for example &lt;code&gt;/api/collection&lt;/code&gt;): the back-end looks things up at that moment and decides what to return, so the answer depends on who you are and contains only what you should get."
+          data-vi="&lt;strong&gt;Cùng là GET, khác nhau ở đâu?&lt;/strong&gt; GET trong Video 01 là mang nguyên một tệp đang nằm trên máy chủ về (ví dụ &lt;code&gt;/cards.json&lt;/code&gt;): ai lấy cũng được cùng một bản, cả tệp đều xem được. Khi có back-end, cùng là GET nhưng có thể đi hỏi một cửa (ví dụ &lt;code&gt;/api/collection&lt;/code&gt;): back-end tra cứu ngay lúc đó rồi mới quyết định trả gì, nên câu trả lời tùy bạn là ai và chỉ gồm những gì bạn được nhận."><strong>同樣是 GET，差在哪。</strong>影片 01 的 GET 是把放在伺服器上的檔案原樣拿回來（例如 <code>/cards.json</code>）：每個人拿到的都一樣，整份都看得到。有了後端，同樣是 GET，可以去問窗口（例如 <code>/api/collection</code>）：後端當下去查，再決定回什麼，所以看你是誰、回的不一樣，而且只回該給你的。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;GET 是拿东西，POST 是送东西过去、请后端做一件事。&lt;/strong&gt;按下卡包，前端送出 &lt;code&gt;POST /api/draw&lt;/code&gt;；后端抽五张、记下来，再把结果送回来，前端收到才开始演翻卡的动画。回来的数据用 JSON（JavaScript Object Notation），是前端、后端都看得懂的格式。"
+          data-en="&lt;strong&gt;GET fetches something; POST sends something over and asks the back-end to do a job.&lt;/strong&gt; Click the pack and the front-end sends &lt;code&gt;POST /api/draw&lt;/code&gt;; the back-end draws five cards, records them and sends the result back, and only then does the front-end play the flip animation. The data comes back as JSON (JavaScript Object Notation), a format both sides can read."
+          data-vi="&lt;strong&gt;GET là lấy về; POST là gửi sang và nhờ back-end làm một việc.&lt;/strong&gt; Bấm vào gói thẻ, front-end gửi &lt;code&gt;POST /api/draw&lt;/code&gt;; back-end rút năm thẻ, ghi lại rồi gửi kết quả về, lúc đó front-end mới diễn hoạt ảnh lật thẻ. Dữ liệu trả về ở dạng JSON (JavaScript Object Notation), định dạng mà cả hai bên đều đọc được."><strong>GET 是拿東西，POST 是送東西過去、請後端做一件事。</strong>按下卡包，前端送出 <code>POST /api/draw</code>；後端抽五張、記下來，再把結果送回來，前端收到才開始演翻卡的動畫。回來的資料用 JSON（JavaScript Object Notation），是前端、後端都看得懂的格式。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;状态码（Status Code）是响应最前面的数字。&lt;/strong&gt;200 成功；401 没登录；404 找不到这个窗口或这个文件；500 后端的程序自己出错。4 开头，问题在请求这边；5 开头，问题在后端。"
+          data-en="&lt;strong&gt;The status code is the number at the front of every response.&lt;/strong&gt; 200 is success; 401 means not logged in; 404 means there is no such window or file; 500 means the back-end&#x27;s own code failed. Codes starting with 4 point to a problem on the request side; codes starting with 5 point to the back-end."
+          data-vi="&lt;strong&gt;Mã trạng thái (status code) là con số đứng đầu mỗi phản hồi.&lt;/strong&gt; 200 là thành công; 401 là chưa đăng nhập; 404 là không có cửa hoặc tệp đó; 500 là chính mã của back-end bị lỗi. Bắt đầu bằng 4 thì vấn đề ở phía yêu cầu; bắt đầu bằng 5 thì vấn đề ở back-end."><strong>狀態碼（Status Code）是回應最前面的數字。</strong>200 成功；401 沒登入；404 找不到這個窗口或這個檔案；500 後端的程式自己出錯。4 開頭，問題在請求這邊；5 開頭，問題在後端。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;亲眼看。&lt;/strong&gt;打开开发者工具的“网络”再抽一包，多出来的那一行就是刚刚那次 POST，点开看得到后端回了哪五张。再作弊一次：把浏览器里的数字改掉、刷新，收藏还是原来的张数，因为收藏记在后端，浏览器里那一份只是拿来显示的。"
+          data-en="&lt;strong&gt;See it yourself.&lt;/strong&gt; Open the DevTools Network tab and draw another pack: the new row is that POST, and opening it shows which five cards the back-end returned. Try cheating again: change the number in the browser and reload, and the collection is the same as before, because it is recorded in the back-end and the browser&#x27;s copy is only for display."
+          data-vi="&lt;strong&gt;Tận mắt xem.&lt;/strong&gt; Mở thẻ Network của DevTools rồi rút thêm một gói: dòng mới hiện ra chính là lần POST vừa rồi, bấm vào sẽ thấy back-end trả về năm thẻ nào. Thử gian lận lần nữa: sửa con số trong trình duyệt rồi tải lại trang, bộ sưu tập vẫn y như cũ, vì nó được ghi ở back-end, bản trong trình duyệt chỉ để hiển thị."><strong>親眼看。</strong>打開開發者工具的「網路」再抽一包，多出來的那一列就是剛剛那次 POST，點開看得到後端回了哪五張。再作弊一次：把瀏覽器裡的數字改掉、重新整理，收藏還是原來的張數，因為收藏記在後端，瀏覽器裡那一份只是拿來顯示的。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;请 Codex 做之前，先把约定写进 PLANS.md：&lt;/strong&gt;每个窗口的网址、要带什么、回什么（例如 &lt;code&gt;POST /api/draw&lt;/code&gt;：带通行证；200 回五张卡，401 没登录）。再交代：“照 PLANS.md 的 API 约定，把抽卡改成由后端决定；前端只负责显示。”做完问它三个问题：这个决定是谁做的？响应里有没有不该给的东西？没登录的时候会怎样？练习的四条记录里，有问题的三条就是这三种错：没登录也给（应该回 401）、决定放错边（请求自己说抽到闪卡）、给太多（回了所有人的收藏）。"
+          data-en="&lt;strong&gt;Before asking Codex to build it, write the contract in PLANS.md:&lt;/strong&gt; each window&#x27;s URL, what must be sent and what comes back (for example &lt;code&gt;POST /api/draw&lt;/code&gt;: send the pass; 200 returns five cards, 401 means not logged in). Then say: “Following the API contract in PLANS.md, let the back-end decide the draw; the front-end only displays.” Afterwards ask three questions: who made this decision? Is there anything in the response that should not be given? What happens without logging in? In the practice, the three faulty records are exactly these mistakes: answering someone who is not logged in (it should be 401), letting the wrong side decide (the request itself claims a holo card), and giving too much (everyone&#x27;s collection is returned)."
+          data-vi="&lt;strong&gt;Trước khi nhờ Codex làm, hãy ghi thỏa thuận vào PLANS.md:&lt;/strong&gt; địa chỉ của từng cửa, phải gửi kèm gì, trả về gì (ví dụ &lt;code&gt;POST /api/draw&lt;/code&gt;: kèm giấy thông hành; 200 trả năm thẻ, 401 là chưa đăng nhập). Rồi dặn: “Theo thỏa thuận API trong PLANS.md, đổi việc rút thẻ thành do back-end quyết định; front-end chỉ hiển thị.” Làm xong hỏi nó ba câu: quyết định này do ai đưa ra? Trong phản hồi có thứ gì không nên đưa không? Chưa đăng nhập thì sao? Trong bài luyện tập, ba bản ghi có vấn đề chính là ba lỗi này: chưa đăng nhập vẫn cho (đáng lẽ phải 401), để sai bên quyết định (yêu cầu tự nói mình rút được thẻ lấp lánh), và đưa quá nhiều (trả về bộ sưu tập của mọi người)."><strong>請 Codex 做之前，先把約定寫進 PLANS.md：</strong>每個窗口的網址、要帶什麼、回什麼（例如 <code>POST /api/draw</code>：帶通行證；200 回五張卡，401 沒登入）。再交代：「照 PLANS.md 的 API 約定，把抽卡改成由後端決定；前端只負責顯示。」做完問它三個問題：這個決定是誰做的？回應裡有沒有不該給的東西？沒登入的時候會怎樣？練習的四筆紀錄裡，有問題的三筆就是這三種錯：沒登入也給（應該回 401）、決定放錯邊（請求自己說抽到閃卡）、給太多（回了所有人的收藏）。</p></li>
+      </ol>
+    </section>
+
+    <section class="unit" id="02-login" aria-labelledby="u02-title">
+      <h2 class="unit-title" id="u02-title"><span class="unit-num" data-ui="video.n" data-n="02">影片 02</span><span data-i18n
+        data-zh-hans="登录，怎样才算真的？POST、通行证、数据库"
+        data-en="What Makes a Login Real? POST, the Pass and the Database"
+        data-vi="Đăng nhập thế nào mới là thật? POST, giấy thông hành và cơ sở dữ liệu">登入，怎樣才算真的？POST、通行證、資料庫</span></h2>
+
+      <div class="film">
+        <div class="player">
+          <video controls preload="metadata" playsinline data-hls="video/02-login/hls/index.m3u8" data-poster="video/02-login/poster.jpg" width="1920" height="1080" data-ui="video.unsupported">
+            你的瀏覽器無法播放這支影片。
+          </video>
+        </div>
+      </div>
+
+      <ol class="chapters" aria-label="影片片段（點了直接跳到那一段）" data-ui-attr="aria-label:video.chapters">
+        <li><button type="button" data-t="0"><span class="k">00:00</span><span class="t" data-i18n data-zh-hans="开场" data-en="Opening" data-vi="Mở đầu">開場</span></button></li>
+        <li><button type="button" data-t="6"><span class="k">00:06</span><span class="t" data-i18n data-zh-hans="视频 01 的登录，是假的" data-en="The login in Video 01 was fake" data-vi="Đăng nhập trong Video 01 là giả">影片 01 的登入，是假的</span></button></li>
+        <li><button type="button" data-t="19"><span class="k">00:19</span><span class="t" data-i18n data-zh-hans="POST：把账号、密码送过去" data-en="POST: sending the email and password over" data-vi="POST: gửi tài khoản và mật khẩu sang">POST：把帳號、密碼送過去</span></button></li>
+        <li><button type="button" data-t="39"><span class="k">00:39</span><span class="t" data-i18n data-zh-hans="密码输错：401" data-en="Wrong password: 401" data-vi="Sai mật khẩu: 401">密碼打錯：401</span></button></li>
+        <li><button type="button" data-t="51"><span class="k">00:51</span><span class="t" data-i18n data-zh-hans="通行证：后端认得你是谁" data-en="The pass: how the back-end knows who you are" data-vi="Giấy thông hành: back-end nhận ra bạn là ai">通行證：後端認得你是誰</span></button></li>
+        <li><button type="button" data-t="77"><span class="k">01:17</span><span class="t" data-i18n data-zh-hans="后端和数据库，是两个东西" data-en="The back-end and the database are two different things" data-vi="Back-end và cơ sở dữ liệu là hai thứ khác nhau">後端和資料庫，是兩個東西</span></button></li>
+        <li><button type="button" data-t="109"><span class="k">01:49</span><span class="t" data-i18n data-zh-hans="交代给 Codex，自己验三件事" data-en="Tell Codex, then check three things yourself" data-vi="Dặn Codex, rồi tự kiểm ba việc">交代給 Codex，自己驗三件事</span></button></li>
+        <li><button type="button" data-t="129"><span class="k">02:09</span><span class="t" data-i18n data-zh-hans="练习" data-en="Practice" data-vi="Luyện tập">練習</span></button></li>
+        <li><button type="button" data-t="143"><span class="k">02:23</span><span class="t" data-i18n data-zh-hans="结尾" data-en="Wrap-up" data-vi="Kết">結尾</span></button></li>
+      </ol>
+
+
+      <ol class="points">
+        <li><p data-i18n
+          data-zh-hans="视频 01 的登录，是浏览器把名单 GET 回来、自己比对：整份名单连密码都到了你的电脑上，看得到、改得了，所以那种登录是假的。&lt;strong&gt;真的登录，名单不能离开服务器。&lt;/strong&gt;"
+          data-en="In Video 01 the browser fetched the list with GET and did the comparing itself: the whole list, passwords included, reached your computer, where it could be seen and changed, so that login was fake. &lt;strong&gt;For a real login, the list must never leave the server.&lt;/strong&gt;"
+          data-vi="Ở Video 01, trình duyệt GET danh sách về rồi tự so sánh: cả danh sách lẫn mật khẩu đều về tới máy bạn, xem được, sửa được, nên kiểu đăng nhập đó là giả. &lt;strong&gt;Đăng nhập thật thì danh sách không được rời khỏi máy chủ.&lt;/strong&gt;">影片 01 的登入，是瀏覽器把名單 GET 回來、自己比對：整份名單連密碼都到了你的電腦上，看得到、改得了，所以那種登入是假的。<strong>真的登入，名單不能離開伺服器。</strong></p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;登录用 POST。&lt;/strong&gt;GET 是拿东西；POST 是把东西送过去，这里送的是账号、密码（&lt;code&gt;POST /api/login&lt;/code&gt;）。后端拿名单来比对：对了，回 200，再给你一张通行证；密码不对，回 401，不给进。名单从头到尾没有离开过服务器，比对是后端做的，所以才算数。"
+          data-en="&lt;strong&gt;Login uses POST.&lt;/strong&gt; GET fetches; POST sends something over, and here it sends the email and password (&lt;code&gt;POST /api/login&lt;/code&gt;). The back-end compares them with its list: if they match it answers 200 and gives you a pass; if the password is wrong it answers 401 and you stay out. The list never leaves the server and the comparing is done by the back-end, which is why it counts."
+          data-vi="&lt;strong&gt;Đăng nhập dùng POST.&lt;/strong&gt; GET là lấy về; POST là gửi sang, ở đây gửi tài khoản và mật khẩu (&lt;code&gt;POST /api/login&lt;/code&gt;). Back-end lấy danh sách ra so: đúng thì trả 200 và cấp cho bạn một giấy thông hành; sai mật khẩu thì trả 401, không cho vào. Danh sách chưa hề rời khỏi máy chủ và việc so sánh do back-end làm, nên mới có giá trị."><strong>登入用 POST。</strong>GET 是拿東西；POST 是把東西送過去，這裡送的是帳號、密碼（<code>POST /api/login</code>）。後端拿名單來比對：對了，回 200，再給你一張通行證；密碼不對，回 401，不給進。名單從頭到尾沒有離開過伺服器，比對是後端做的，所以才算數。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;通行证。&lt;/strong&gt;登录成功后，浏览器收着一张通行证，之后每一次请求都带着它，后端看了才知道你是谁。没带通行证的请求，后端回 401：先登录再来。换一台设备登录，收藏还在，因为数据记在后端那边，不在哪一个浏览器里。"
+          data-en="&lt;strong&gt;The pass.&lt;/strong&gt; After a successful login the browser keeps a pass and sends it with every later request, which is how the back-end knows who you are. A request without the pass gets 401: log in first. Log in from another device and your collection is still there, because the data is recorded on the back-end side, not in any one browser."
+          data-vi="&lt;strong&gt;Giấy thông hành.&lt;/strong&gt; Đăng nhập thành công, trình duyệt giữ một giấy thông hành và gửi kèm trong mọi yêu cầu sau đó; back-end xem nó mới biết bạn là ai. Yêu cầu không kèm giấy thông hành thì back-end trả 401: hãy đăng nhập trước. Đăng nhập từ thiết bị khác, bộ sưu tập vẫn còn, vì dữ liệu được ghi ở phía back-end chứ không nằm trong trình duyệt nào."><strong>通行證。</strong>登入成功後，瀏覽器收著一張通行證，之後每一次請求都帶著它，後端看了才知道你是誰。沒帶通行證的請求，後端回 401：先登入再來。換一台裝置登入，收藏還在，因為資料記在後端那邊，不在哪一台瀏覽器裡。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;后端和数据库，是两个东西。&lt;/strong&gt;后端是待命的程序，负责判断；数据库（Database）是放数据的地方，负责把名单、收藏这些东西留下来。&lt;strong&gt;浏览器到不了数据库&lt;/strong&gt;，只能通过 API 问后端，由后端进去拿、进去改；每一笔数据进出都要经过后端，所以后端的检查才算数。"
+          data-en="&lt;strong&gt;The back-end and the database are two different things.&lt;/strong&gt; The back-end is a program standing by, and its job is to decide; the database is where data is kept, and its job is to make the list, the collection and the like last. &lt;strong&gt;The browser cannot reach the database&lt;/strong&gt;: it can only ask the back-end through an API, and the back-end goes in to read and to change. Every piece of data passes through the back-end, which is why its checks are the ones that count."
+          data-vi="&lt;strong&gt;Back-end và cơ sở dữ liệu là hai thứ khác nhau.&lt;/strong&gt; Back-end là chương trình túc trực, lo việc phán định; cơ sở dữ liệu (database) là nơi để dữ liệu, lo việc lưu giữ danh sách, bộ sưu tập và những thứ tương tự. &lt;strong&gt;Trình duyệt không tới được cơ sở dữ liệu&lt;/strong&gt;: chỉ có thể hỏi back-end qua API, rồi back-end vào lấy, vào sửa. Mọi dữ liệu ra vào đều phải qua back-end, vì thế phép kiểm tra của back-end mới có giá trị."><strong>後端和資料庫，是兩個東西。</strong>後端是待命的程式，負責判斷；資料庫（Database）是放資料的地方，負責把名單、收藏這些東西留下來。<strong>瀏覽器到不了資料庫</strong>，只能透過 API 問後端，由後端進去拿、進去改；每一筆資料進出都要經過後端，所以後端的檢查才算數。</p></li>
+        <li><p data-i18n
+          data-zh-hans="刚开始，数据先放在项目 &lt;code&gt;data&lt;/code&gt; 文件夹的文件里也可以（它不会被 GET 到）；人一多、数据一多，再请 Codex 换成数据库。"
+          data-en="At the start it is fine to keep the data in files in the project&#x27;s &lt;code&gt;data&lt;/code&gt; folder (it cannot be fetched with GET); when there are more people and more data, ask Codex to move it into a database."
+          data-vi="Lúc đầu, để dữ liệu trong các tệp ở thư mục &lt;code&gt;data&lt;/code&gt; của dự án cũng được (không ai GET được nó); khi người dùng và dữ liệu nhiều lên thì nhờ Codex chuyển sang cơ sở dữ liệu.">剛開始，資料先放在專案 <code>data</code> 資料夾的檔案裡也可以（它不會被 GET 到）；人一多、資料一多，再請 Codex 換成資料庫。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;交代给 Codex，再自己验三件事。&lt;/strong&gt;说清楚谁检查、名单放哪、没登录怎么办：“登录改成由后端检查：账号、密码用 POST 送到 /api/login。名单放在 data 文件夹；没带通行证的请求，一律回 401。”做完打开“网络”自己验：直接输入网址去拿名单应该是 404；密码输错应该回 401；没登录去问收藏应该回 401。三个数字都对，登录才是真的。练习（在你自己的小安俱乐部做）：&lt;br&gt;①“把登录改成后端检查：账号、密码用 POST 送到 /api/login，名单放在 data 文件夹。”&lt;br&gt;②“抽卡改成后端决定，收藏记在 data 文件夹；没登录不能抽。”&lt;br&gt;③“把每个 API 窗口的网址、要带什么、回什么，写进 PLANS.md。”&lt;br&gt;做完打开“网络”再登录一次：找得到 POST login 那一行，状态是 200；点开响应，里面没有名单，也没有密码。"
+          data-en="&lt;strong&gt;Tell Codex, then check three things yourself.&lt;/strong&gt; Say clearly who checks, where the list lives and what happens without a login: “Make login a back-end check: send the email and password with POST to /api/login. Keep the list in the data folder; any request without the pass gets 401.” Then open the Network tab and check: asking for the list by URL should give 404; a wrong password should give 401; asking for the collection without logging in should give 401. Only when all three numbers are right is the login real. Practice (in your own Xiao An Club):&lt;br&gt;1. “Make login a back-end check: send the email and password with POST to /api/login, and keep the list in the data folder.”&lt;br&gt;2. “Let the back-end decide the draw and record the collection in the data folder; no drawing without logging in.”&lt;br&gt;3. “Write every API window into PLANS.md: its URL, what must be sent, and what comes back.”&lt;br&gt;Then open the Network tab and log in once more: you should find the POST login row with status 200, and its response contains neither the list nor a password."
+          data-vi="&lt;strong&gt;Dặn Codex, rồi tự kiểm ba việc.&lt;/strong&gt; Nói rõ ai kiểm tra, danh sách để đâu, chưa đăng nhập thì sao: “Đổi đăng nhập thành do back-end kiểm tra: gửi tài khoản và mật khẩu bằng POST tới /api/login. Danh sách để trong thư mục data; yêu cầu nào không kèm giấy thông hành đều trả 401.” Làm xong mở thẻ Network tự kiểm: gõ thẳng địa chỉ để lấy danh sách phải ra 404; sai mật khẩu phải ra 401; chưa đăng nhập mà hỏi bộ sưu tập phải ra 401. Cả ba con số đều đúng thì đăng nhập mới là thật. Luyện tập (làm trong Câu lạc bộ Tiểu An của chính bạn):&lt;br&gt;1. “Đổi đăng nhập thành do back-end kiểm tra: gửi tài khoản và mật khẩu bằng POST tới /api/login, danh sách để trong thư mục data.”&lt;br&gt;2. “Đổi việc rút thẻ thành do back-end quyết định, ghi bộ sưu tập vào thư mục data; chưa đăng nhập thì không được rút.”&lt;br&gt;3. “Ghi mọi cửa API vào PLANS.md: địa chỉ, phải gửi kèm gì, trả về gì.”&lt;br&gt;Làm xong mở thẻ Network rồi đăng nhập lại một lần: phải thấy dòng POST login với trạng thái 200; mở phản hồi ra, trong đó không có danh sách, cũng không có mật khẩu."><strong>交代給 Codex，再自己驗三件事。</strong>說清楚誰檢查、名單放哪、沒登入怎麼辦：「登入改成由後端檢查：帳號、密碼用 POST 送到 /api/login。名單放在 data 資料夾；沒帶通行證的請求，一律回 401。」做完打開「網路」自己驗：直接打網址去拿名單應該是 404；密碼打錯應該回 401；沒登入去問收藏應該回 401。三個數字都對，登入才是真的。練習（在你自己的小安俱樂部做）：<br>①「把登入改成後端檢查：帳號、密碼用 POST 送到 /api/login，名單放在 data 資料夾。」<br>②「抽卡改成後端決定，收藏記在 data 資料夾；沒登入不能抽。」<br>③「把每個 API 窗口的網址、要帶什麼、回什麼，寫進 PLANS.md。」<br>做完打開「網路」再登入一次：找得到 POST login 那一列，狀態是 200；點開回應，裡面沒有名單，也沒有密碼。</p></li>
+      </ol>
+    </section>
+
+    <section class="unit unit-supp" id="s1-env" aria-labelledby="us1-title">
+      <h2 class="unit-title" id="us1-title"><span class="unit-num" data-ui="video.supp" data-n="1">補充 1</span><span data-i18n
+        data-zh-hans="API key，要放哪里？.env 和 .gitignore"
+        data-en="Where Does an API Key Go? .env and .gitignore"
+        data-vi="API key nên để ở đâu? .env và .gitignore">API key，要放哪裡？.env 和 .gitignore</span></h2>
+
+      <div class="film">
+        <div class="player">
+          <video controls preload="metadata" playsinline data-hls="video/s1-env/hls/index.m3u8" data-poster="video/s1-env/poster.jpg" width="1920" height="1080" data-ui="video.unsupported">
+            你的瀏覽器無法播放這支影片。
+          </video>
+        </div>
+      </div>
+
+      <ol class="chapters" aria-label="影片片段（點了直接跳到那一段）" data-ui-attr="aria-label:video.chapters">
+        <li><button type="button" data-t="0"><span class="k">00:00</span><span class="t" data-i18n data-zh-hans="开场" data-en="Opening" data-vi="Mở đầu">開場</span></button></li>
+        <li><button type="button" data-t="6"><span class="k">00:06</span><span class="t" data-i18n data-zh-hans="API key：对方认得你的那串钥匙" data-en="An API key: the string the other side knows you by" data-vi="API key: chuỗi “chìa khóa” để bên kia nhận ra bạn">API key：對方認得你的那串鑰匙</span></button></li>
+        <li><button type="button" data-t="21"><span class="k">00:21</span><span class="t" data-i18n data-zh-hans="放错地方会怎样" data-en="What happens if it is in the wrong place" data-vi="Để sai chỗ thì sao">放錯地方會怎樣</span></button></li>
+        <li><button type="button" data-t="42"><span class="k">00:42</span><span class="t" data-i18n data-zh-hans="放在 .env，只有后端读得到" data-en="Keep it in .env, where only the back-end can read it" data-vi="Để trong .env: chỉ back-end đọc được">放在 .env，只有後端讀得到</span></button></li>
+        <li><button type="button" data-t="65"><span class="k">01:05</span><span class="t" data-i18n data-zh-hans="交代给 Codex" data-en="Telling Codex" data-vi="Dặn Codex">交代給 Codex</span></button></li>
+        <li><button type="button" data-t="83"><span class="k">01:23</span><span class="t" data-i18n data-zh-hans="结尾" data-en="Wrap-up" data-vi="Kết">結尾</span></button></li>
+      </ol>
+
+
+      <ol class="points">
+        <li><p data-i18n
+          data-zh-hans="你的后端有时候要去用别人的服务（例如请 AI 生成一段话）。对方会发给你一串字符，叫 &lt;strong&gt;API key（API 密钥）&lt;/strong&gt;：它认得是你；用了多少，都算在你身上。"
+          data-en="Sometimes your back-end uses someone else&#x27;s service (asking an AI to write a paragraph, for example). That service gives you a string called an &lt;strong&gt;API key&lt;/strong&gt;: it identifies you, and whatever is used with it is charged to you."
+          data-vi="Đôi khi back-end của bạn phải dùng dịch vụ của người khác (ví dụ nhờ AI viết một đoạn văn). Bên đó cấp cho bạn một chuỗi ký tự gọi là &lt;strong&gt;API key&lt;/strong&gt;: nó cho biết đó là bạn, và dùng bao nhiêu đều tính vào bạn.">你的後端有時候要去用別人的服務（例如請 AI 產生一段話）。對方會發給你一串字，叫 <strong>API key（API 金鑰）</strong>：它認得是你；用了多少，都算在你身上。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;放错地方会怎样。&lt;/strong&gt;写在前端：前端的东西都看得到，打开开发者工具就找得到。写在代码里再 push 到 GitHub：公开的项目谁都看得到。钥匙被别人拿去用，账是算在你身上的。"
+          data-en="&lt;strong&gt;What happens if it is in the wrong place.&lt;/strong&gt; In the front-end: everything there can be seen, and DevTools will find it. In the code, pushed to GitHub: a public project is visible to anyone. Once someone else uses your key, the bill is still yours."
+          data-vi="&lt;strong&gt;Để sai chỗ thì sao.&lt;/strong&gt; Viết ở front-end: mọi thứ ở front-end đều xem được, mở DevTools là tìm ra. Viết trong mã rồi push lên GitHub: dự án công khai thì ai cũng xem được. Chìa khóa bị người khác lấy dùng, hóa đơn vẫn tính cho bạn."><strong>放錯地方會怎樣。</strong>寫在前端：前端的東西都看得到，打開開發者工具就找得到。寫在程式裡再 push 到 GitHub：公開的專案誰都看得到。鑰匙被別人拿去用，帳是算在你身上的。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;秘密放在项目里的 &lt;code&gt;.env&lt;/code&gt; 文件。&lt;/strong&gt;后端的程序读得到，不会被送到浏览器；Next.js 新建项目时已经叫 git 不要收它（&lt;code&gt;.gitignore&lt;/code&gt; 里写着 &lt;code&gt;.env*&lt;/code&gt;），所以不会被 push 到 GitHub。只有一个例外：名字用 &lt;code&gt;NEXT_PUBLIC_&lt;/code&gt; 开头的会被送到浏览器，秘密不要用这个开头。"
+          data-en="&lt;strong&gt;Secrets go in the project&#x27;s &lt;code&gt;.env&lt;/code&gt; file.&lt;/strong&gt; The back-end code can read it and it is not sent to the browser; when Next.js creates a project it already tells git to leave it out (&lt;code&gt;.gitignore&lt;/code&gt; contains &lt;code&gt;.env*&lt;/code&gt;), so it is not pushed to GitHub. There is one exception: a name starting with &lt;code&gt;NEXT_PUBLIC_&lt;/code&gt; is sent to the browser, so never use that prefix for a secret."
+          data-vi="&lt;strong&gt;Bí mật để trong tệp &lt;code&gt;.env&lt;/code&gt; của dự án.&lt;/strong&gt; Mã ở back-end đọc được nó và nó không bị gửi sang trình duyệt; khi tạo dự án, Next.js đã dặn git đừng nhận nó (trong &lt;code&gt;.gitignore&lt;/code&gt; có dòng &lt;code&gt;.env*&lt;/code&gt;), nên nó không bị push lên GitHub. Chỉ có một ngoại lệ: tên bắt đầu bằng &lt;code&gt;NEXT_PUBLIC_&lt;/code&gt; thì sẽ được gửi sang trình duyệt, đừng dùng tiền tố này cho bí mật."><strong>秘密放在專案裡的 <code>.env</code> 檔。</strong>後端的程式讀得到，不會被送到瀏覽器；Next.js 開專案時已經叫 git 不要收它（<code>.gitignore</code> 裡寫著 <code>.env*</code>），所以不會被 push 到 GitHub。只有一個例外：名字用 <code>NEXT_PUBLIC_</code> 開頭的會被送到瀏覽器，秘密不要用這個開頭。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;放哪里，一样交代给 Codex：&lt;/strong&gt;“API key 放在 .env.local，只让后端读。不要写进代码，也不要用 NEXT_PUBLIC_ 开头。”做完再请它检查：“有没有任何秘密，会被送到浏览器，或被 git 收进去？”万一钥匙外泄了，到发钥匙的网站把它作废，换一把新的。"
+          data-en="&lt;strong&gt;Where it goes is, again, something you tell Codex:&lt;/strong&gt; “Put the API key in .env.local and let only the back-end read it. Do not write it in the code, and do not use the NEXT_PUBLIC_ prefix.” Afterwards ask it to check: “Is any secret sent to the browser, or picked up by git?” If a key does leak, go to the site that issued it, revoke it and get a new one."
+          data-vi="&lt;strong&gt;Để ở đâu thì cũng dặn Codex:&lt;/strong&gt; “Để API key trong .env.local, chỉ cho back-end đọc. Đừng viết vào mã, cũng đừng dùng tiền tố NEXT_PUBLIC_.” Làm xong nhờ nó kiểm tra: “Có bí mật nào bị gửi sang trình duyệt, hoặc bị git nhận vào không?” Lỡ chìa khóa bị lộ thì vào trang đã cấp nó để hủy đi và lấy một chìa mới."><strong>放哪裡，一樣交代給 Codex：</strong>「API key 放在 .env.local，只讓後端讀。不要寫進程式，也不要用 NEXT_PUBLIC_ 開頭。」做完再請它檢查：「有沒有任何秘密，會被送到瀏覽器，或被 git 收進去？」萬一鑰匙外流了，到發鑰匙的網站把它作廢，換一把新的。</p></li>
+      </ol>
+    </section>
+
+    <nav class="pager" id="pager" data-week="11" aria-label="其他週次" data-ui-attr="aria-label:pager.label"></nav>
+  </main>
+
+  <footer class="foot">
+    <span>Learning Analytics Tools Implementation Applications (NTNU)</span>
+    <span><span data-ui="footer.copyright">Copyright © 2026 JUNHAO CHEN・程式碼 MIT・內容 CC BY-NC-SA 4.0</span> <a class="foot-lic" href="https://github.com/bigmoumou/AI-Agent-Literacy#授權" data-ui="footer.license" data-ui-attr="href:footer.licenseUrl">授權說明</a></span>
+    <a href="../../" data-ui="nav.home">回到課程首頁</a>
+  </footer>
+</div>
+
+<!-- 先 hls.js、再 video.js（播放、片段、#t= 連結都在 video.js） -->
+<script src="../../assets/vendor/hls.light.min.js"></script>
+<script src="../../assets/video.js"></script>
+</body>
+</html>

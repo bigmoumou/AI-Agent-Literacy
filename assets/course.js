@@ -306,6 +306,33 @@
         },
       },
     },
+    // 2026-12-03 Week 11：Next.js 後端（影片 01 API、影片 02 登入、補充 1 .env）；由 製作/week11/tools/site_week11.py 產生
+    11: {
+      status: "ready",
+      title: "讓它是真的：後端、API 與登入",
+      summary: "重要的決定放後端：app/api 開 API、GET 和 POST、狀態碼、登入的通行證；資料放在資料庫，只有後端拿得到。",
+      href: "weeks/week11/",
+      thumb: "weeks/week11/video/01-api/thumb.jpg",
+      still: "weeks/week11/video/01-api/poster.jpg",
+      meta: "2 支影片＋1 支補充・共 7 分 42 秒",
+      i18n: {
+        "zh-Hans": {
+          title: "让它是真的：后端、API 与登录",
+          summary: "重要的决定放后端：app/api 开 API、GET 和 POST、状态码、登录的通行证；数据放在数据库，只有后端拿得到。",
+          meta: "2 个视频＋1 个补充・共 7 分 42 秒",
+        },
+        en: {
+          title: "Making It Real: Back-end, API and Login",
+          summary: "Important decisions go to the back-end: APIs under app/api, GET and POST, status codes, the pass issued at login; data sits in a database only the back-end can reach.",
+          meta: "2 videos + 1 extra · 7 min 42 s in total",
+        },
+        vi: {
+          title: "Làm cho thật: back-end, API và đăng nhập",
+          summary: "Quyết định quan trọng đặt ở back-end: mở API trong app/api, GET và POST, mã trạng thái, giấy thông hành khi đăng nhập; dữ liệu nằm trong cơ sở dữ liệu mà chỉ back-end tới được.",
+          meta: "2 video + 1 bổ sung · tổng cộng 7 phút 42 giây",
+        },
+      },
+    },
     // Week 12：由 製作/week12/tools/site_week12.py 產生
     12: {
       status: "ready",
