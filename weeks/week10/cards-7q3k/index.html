@@ -19,6 +19,9 @@
   <script src="../../../assets/i18n.js"></script>
   <link rel="stylesheet" href="style.css">
   <style>.copy { position: fixed; right: 12px; bottom: 6px; z-index: 5; font: 10px/1.4 var(--sans); color: var(--muted); opacity: .7; pointer-events: none; }</style>
+  <!-- 2026-12-03：嵌在週次頁的影片框裡（網址帶 ?stage=1）時，右上角有「回到影片／全螢幕／開新分頁」三個按鈕，會蓋住「已收集 n / 12」；這時把它排到標題後面。Week 11 影片 01 要學生看這個數字 -->
+  <style>.in-stage .count { margin-left: 0; }</style>
+  <script>if (/[?&]stage=1(&|$)/.test(location.search)) document.documentElement.classList.add("in-stage");</script>
 </head>
 <body>
   <!-- Vanta.js 把會飛的鳥群畫在這一層 -->

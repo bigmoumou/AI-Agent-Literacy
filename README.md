@@ -105,9 +105,9 @@ All 29 walking-map sites from the first class are in the [student gallery](https
 | | [03 The Site Got Bigger. How Do You Manage It? Next.js for the Front-end](https://ai-agent-literacy.pages.dev/weeks/week10/?lang=en#03-next-project) (in Chinese) | 3:03 |
 | | [04 Where Does This Piece Run? Server and Client Components](https://ai-agent-literacy.pages.dev/weeks/week10/?lang=en#04-server-client) (in Chinese) | 2:36 |
 | | [Extra 1 localhost:3000: Where Is That?](https://ai-agent-literacy.pages.dev/weeks/week10/?lang=en#s1-localhost) (in Chinese) | 1:20 |
-| Week 11 | [01 Who Decides the Odds? API, GET and POST](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=en#01-api) (in Chinese) | 3:43 |
+| Week 11 | [01 Who Decides the Odds? API, GET and POST](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=en#01-api) (in Chinese) | 4:05 |
 | | [02 What Makes a Login Real? POST, the Pass and the Database](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=en#02-login) (in Chinese) | 2:30 |
-| | [Extra 1 Where Does an API Key Go? .env and .gitignore](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=en#s1-env) (in Chinese) | 1:29 |
+| | [Extra 1 Where Does an API Key Go? .env and .gitignore](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=en#s1-env) (in Chinese) | 1:36 |
 | Week 12 | [01 Your Turn to Be the Supervisor: Leading an AI Team](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=en#01-ai-team) (in Chinese) | 4:18 |
 | | [02 Taking Your Team into the Christmas Market](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=en#02-market-team) (in Chinese) | 5:22 |
 | | [Extra 1 Brooks's Law: Would Ten Chats Be Faster?](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=en#s2-team-size) (in Chinese) | 2:54 |
@@ -255,9 +255,9 @@ Thanks to the students taking the course.
 | | [03 網站變大了，怎麼管？用 Next.js 管理前端](https://ai-agent-literacy.pages.dev/weeks/week10/#03-next-project) | 3:03 |
 | | [04 這一塊，在哪裡跑？伺服器元件和用戶端元件](https://ai-agent-literacy.pages.dev/weeks/week10/#04-server-client) | 2:36 |
 | | [補充 1 localhost:3000，是哪裡？](https://ai-agent-literacy.pages.dev/weeks/week10/#s1-localhost) | 1:20 |
-| Week 11 | [01 抽卡的機率，誰說了算？API、GET、POST](https://ai-agent-literacy.pages.dev/weeks/week11/#01-api) | 3:43 |
+| Week 11 | [01 抽卡的機率，誰說了算？API、GET、POST](https://ai-agent-literacy.pages.dev/weeks/week11/#01-api) | 4:05 |
 | | [02 登入，怎樣才算真的？POST、通行證、資料庫](https://ai-agent-literacy.pages.dev/weeks/week11/#02-login) | 2:30 |
-| | [補充 1 API key，要放哪裡？.env 和 .gitignore](https://ai-agent-literacy.pages.dev/weeks/week11/#s1-env) | 1:29 |
+| | [補充 1 API key，要放哪裡？.env 和 .gitignore](https://ai-agent-literacy.pages.dev/weeks/week11/#s1-env) | 1:36 |
 | Week 12 | [01 換你當主管：帶一隊 AI](https://ai-agent-literacy.pages.dev/weeks/week12/#01-ai-team) | 4:18 |
 | | [02 帶這一隊進聖誕市集](https://ai-agent-literacy.pages.dev/weeks/week12/#02-market-team) | 5:22 |
 | | [補充 1 布魯克斯定律（Brooks's Law）：開十個對話窗，會不會更快？](https://ai-agent-literacy.pages.dev/weeks/week12/#s2-team-size) | 2:54 |
@@ -393,9 +393,9 @@ python -m http.server 8000
 | | [03 网站变大了，怎么管？用 Next.js 管理前端](https://ai-agent-literacy.pages.dev/weeks/week10/?lang=zh-Hans#03-next-project) | 3:03 |
 | | [04 这一块，在哪里跑？服务器组件和客户端组件](https://ai-agent-literacy.pages.dev/weeks/week10/?lang=zh-Hans#04-server-client) | 2:36 |
 | | [补充 1 localhost:3000，是哪里？](https://ai-agent-literacy.pages.dev/weeks/week10/?lang=zh-Hans#s1-localhost) | 1:20 |
-| Week 11 | [01 抽卡的概率，谁说了算？API、GET、POST](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=zh-Hans#01-api) | 3:43 |
+| Week 11 | [01 抽卡的概率，谁说了算？API、GET、POST](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=zh-Hans#01-api) | 4:05 |
 | | [02 登录，怎样才算真的？POST、通行证、数据库](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=zh-Hans#02-login) | 2:30 |
-| | [补充 1 API key，要放哪里？.env 和 .gitignore](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=zh-Hans#s1-env) | 1:29 |
+| | [补充 1 API key，要放哪里？.env 和 .gitignore](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=zh-Hans#s1-env) | 1:36 |
 | Week 12 | [01 换你当主管：带一队 AI](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=zh-Hans#01-ai-team) | 4:18 |
 | | [02 带这一队进圣诞市集](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=zh-Hans#02-market-team) | 5:22 |
 | | [补充 1 布鲁克斯定律（Brooks's Law）：开十个对话窗，会不会更快？](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=zh-Hans#s2-team-size) | 2:54 |
@@ -531,9 +531,9 @@ python -m http.server 8000
 | | [03 サイトが大きくなったら、どう管理する？Next.js でフロントエンドを管理](https://ai-agent-literacy.pages.dev/weeks/week10/#03-next-project)（中国語のみ） | 3:03 |
 | | [04 この部品は、どこで動く？サーバーコンポーネントとクライアントコンポーネント](https://ai-agent-literacy.pages.dev/weeks/week10/#04-server-client)（中国語のみ） | 2:36 |
 | | [補足 1 localhost:3000 って、どこ？](https://ai-agent-literacy.pages.dev/weeks/week10/#s1-localhost)（中国語のみ） | 1:20 |
-| Week 11 | [01 カードの確率は、誰が決める？API・GET・POST](https://ai-agent-literacy.pages.dev/weeks/week11/#01-api)（中国語のみ） | 3:43 |
+| Week 11 | [01 カードの確率は、誰が決める？API・GET・POST](https://ai-agent-literacy.pages.dev/weeks/week11/#01-api)（中国語のみ） | 4:05 |
 | | [02 ログインは、どうすれば本物？POST・通行証・データベース](https://ai-agent-literacy.pages.dev/weeks/week11/#02-login)（中国語のみ） | 2:30 |
-| | [補足 1 API キーは、どこに置く？.env と .gitignore](https://ai-agent-literacy.pages.dev/weeks/week11/#s1-env)（中国語のみ） | 1:29 |
+| | [補足 1 API キーは、どこに置く？.env と .gitignore](https://ai-agent-literacy.pages.dev/weeks/week11/#s1-env)（中国語のみ） | 1:36 |
 | Week 12 | [01 今度はあなたが主管：AI チームを率いる](https://ai-agent-literacy.pages.dev/weeks/week12/#01-ai-team)（中国語のみ） | 4:18 |
 | | [02 このチームでクリスマスマーケットへ](https://ai-agent-literacy.pages.dev/weeks/week12/#02-market-team)（中国語のみ） | 5:22 |
 | | [補足 1 ブルックスの法則（Brooks's Law）：チャットを 10 個開けば、もっと速くなる？](https://ai-agent-literacy.pages.dev/weeks/week12/#s2-team-size)（中国語のみ） | 2:54 |
