@@ -314,22 +314,22 @@
       href: "weeks/week11/",
       thumb: "weeks/week11/video/01-api/thumb.jpg",
       still: "weeks/week11/video/01-api/poster.jpg",
-      meta: "2 支影片＋1 支補充・共 8 分 11 秒",
+      meta: "2 支影片＋3 支補充・共 11 分 12 秒",
       i18n: {
         "zh-Hans": {
           title: "让它是真的：后端、API 与登录",
           summary: "重要的决定放后端：app/api 开 API、GET 和 POST、状态码、登录的通行证；数据放在数据库，只有后端拿得到。",
-          meta: "2 个视频＋1 个补充・共 8 分 11 秒",
+          meta: "2 个视频＋3 个补充・共 11 分 12 秒",
         },
         en: {
           title: "Making It Real: Back-end, API and Login",
           summary: "Important decisions go to the back-end: APIs under app/api, GET and POST, status codes, the pass issued at login; data sits in a database only the back-end can reach.",
-          meta: "2 videos + 1 extra · 8 min 11 s in total",
+          meta: "2 videos + 3 extras · 11 min 12 s in total",
         },
         vi: {
           title: "Làm cho thật: back-end, API và đăng nhập",
           summary: "Quyết định quan trọng đặt ở back-end: mở API trong app/api, GET và POST, mã trạng thái, giấy thông hành khi đăng nhập; dữ liệu nằm trong cơ sở dữ liệu mà chỉ back-end tới được.",
-          meta: "2 video + 1 bổ sung · tổng cộng 8 phút 11 giây",
+          meta: "2 video + 3 bổ sung · tổng cộng 11 phút 12 giây",
         },
       },
     },

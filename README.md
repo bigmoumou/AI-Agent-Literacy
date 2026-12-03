@@ -26,7 +26,7 @@ An open course on working with AI coding agents, hands-on every week<br>
 <table>
 <tr><td><b>Pilot site</b></td><td>National Taiwan Normal University (NTNU), 2026, in the course <i>Learning Analytics Tools Implementation Applications</i></td></tr>
 <tr><td><b>Format</b></td><td>Weekly microlearning videos (1–5 min, one idea each) with chapters, numbered key points and time links; a practice computer in the browser; project-based homework; a scenario-based exam</td></tr>
-<tr><td><b>Published</b></td><td>Weeks 1–12: 50 videos, about 153 minutes (December 2026), updated weekly</td></tr>
+<tr><td><b>Published</b></td><td>Weeks 1–12: 52 videos, about 156 minutes (December 2026), updated weekly</td></tr>
 <tr><td><b>Languages</b></td><td>Site in English, Traditional Chinese, Simplified Chinese and Vietnamese, chosen from the browser's language. Weeks 1–8 are fully in English too: every video, the practice computers and the Week 6 exam</td></tr>
 <tr><td><b>Access</b></td><td>Mac and Windows supported alike; light and dark themes, screen-reader labels, reduced motion. No login, no cookies and no tracking of individuals; watch progress stays in the student's own browser</td></tr>
 <tr><td><b>Licenses</b></td><td>Code <a href="LICENSE">MIT</a>; videos and course content <a href="LICENSE-CONTENT.md">CC BY-NC-SA 4.0</a></td></tr>
@@ -108,6 +108,8 @@ All 29 walking-map sites from the first class are in the [student gallery](https
 | Week 11 | [01 Who Decides the Odds? API, GET and POST](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=en#01-api) (in Chinese) | 4:05 |
 | | [02 What Makes a Login Real? POST, the Pass and the Database](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=en#02-login) (in Chinese) | 2:30 |
 | | [Extra 1 Where Does an API Key Go? .env and .gitignore](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=en#s1-env) (in Chinese) | 1:36 |
+| | [Extra 2 What Does a Database Look Like Inside? Tables, Rows, Columns and SQL](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=en#s2-database) (in Chinese) | 1:33 |
+| | [Extra 3 Can the Website See Your Password? Hashing](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=en#s3-hash) (in Chinese) | 1:28 |
 | Week 12 | [01 Your Turn to Be the Supervisor: Leading an AI Team](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=en#01-ai-team) (in Chinese) | 4:18 |
 | | [02 Taking Your Team into the Christmas Market](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=en#02-market-team) (in Chinese) | 5:22 |
 | | [Extra 1 Brooks's Law: Would Ten Chats Be Faster?](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=en#s2-team-size) (in Chinese) | 2:54 |
@@ -187,7 +189,7 @@ Thanks to the students taking the course.
 <table>
 <tr><td><b>首個示範場域</b></td><td>國立臺灣師範大學（2026），課程「學習分析工具」（Learning Analytics Tools Implementation Applications）</td></tr>
 <tr><td><b>形式</b></td><td>每週微學習影片（1–5 分鐘，一支一個概念），附章節、編號重點和時間連結；瀏覽器裡的練習電腦；專題作業；情境式考試</td></tr>
-<tr><td><b>已公開</b></td><td>Week 1–12：50 支影片，約 153 分鐘（2026 年 12 月），每週更新</td></tr>
+<tr><td><b>已公開</b></td><td>Week 1–12：52 支影片，約 156 分鐘（2026 年 12 月），每週更新</td></tr>
 <tr><td><b>語言</b></td><td>網站有英文、繁體中文、簡體中文、越南文，依瀏覽器語言自動選。Week 1–8 另有完整英文版：每支影片、練習電腦、Week 6 考試</td></tr>
 <tr><td><b>無障礙與隱私</b></td><td>Mac 與 Windows 同樣支援；深淺色主題、螢幕閱讀器標示、減少動態效果。不用登入、不用 cookie、不追蹤個人，觀看進度只存在學生自己的瀏覽器</td></tr>
 <tr><td><b>授權</b></td><td>程式 <a href="LICENSE">MIT</a>；影片與教材 <a href="LICENSE-CONTENT.md">CC BY-NC-SA 4.0</a></td></tr>
@@ -258,6 +260,8 @@ Thanks to the students taking the course.
 | Week 11 | [01 抽卡的機率，誰說了算？API、GET、POST](https://ai-agent-literacy.pages.dev/weeks/week11/#01-api) | 4:05 |
 | | [02 登入，怎樣才算真的？POST、通行證、資料庫](https://ai-agent-literacy.pages.dev/weeks/week11/#02-login) | 2:30 |
 | | [補充 1 API key，要放哪裡？.env 和 .gitignore](https://ai-agent-literacy.pages.dev/weeks/week11/#s1-env) | 1:36 |
+| | [補充 2 資料庫裡面，長什麼樣子？表、列、欄、SQL](https://ai-agent-literacy.pages.dev/weeks/week11/#s2-database) | 1:33 |
+| | [補充 3 你的密碼，網站看得到嗎？雜湊（Hash）](https://ai-agent-literacy.pages.dev/weeks/week11/#s3-hash) | 1:28 |
 | Week 12 | [01 換你當主管：帶一隊 AI](https://ai-agent-literacy.pages.dev/weeks/week12/#01-ai-team) | 4:18 |
 | | [02 帶這一隊進聖誕市集](https://ai-agent-literacy.pages.dev/weeks/week12/#02-market-team) | 5:22 |
 | | [補充 1 布魯克斯定律（Brooks's Law）：開十個對話窗，會不會更快？](https://ai-agent-literacy.pages.dev/weeks/week12/#s2-team-size) | 2:54 |
@@ -325,7 +329,7 @@ python -m http.server 8000
 <table>
 <tr><td><b>首个示范场域</b></td><td>台湾师范大学（2026），课程“学习分析工具”（Learning Analytics Tools Implementation Applications）</td></tr>
 <tr><td><b>形式</b></td><td>每周微学习视频（1–5 分钟，一个视频一个概念），附章节、编号要点和时间链接；浏览器里的练习电脑；项目式作业；情境式考试</td></tr>
-<tr><td><b>已公开</b></td><td>Week 1–12：50 个视频，约 153 分钟（2026 年 12 月），每周更新</td></tr>
+<tr><td><b>已公开</b></td><td>Week 1–12：52 个视频，约 156 分钟（2026 年 12 月），每周更新</td></tr>
 <tr><td><b>语言</b></td><td>网站有英文、繁体中文、简体中文、越南文，按浏览器语言自动选择。Week 1–8 另有完整英文版：每个视频、练习电脑、Week 6 考试</td></tr>
 <tr><td><b>无障碍与隐私</b></td><td>Mac 与 Windows 同样支持；深浅色主题、屏幕阅读器标签、减少动态效果。无需登录、不用 cookie、不追踪个人，观看进度只保存在学生自己的浏览器</td></tr>
 <tr><td><b>许可</b></td><td>代码 <a href="LICENSE">MIT</a>；视频与教材 <a href="LICENSE-CONTENT.md">CC BY-NC-SA 4.0</a></td></tr>
@@ -396,6 +400,8 @@ python -m http.server 8000
 | Week 11 | [01 抽卡的概率，谁说了算？API、GET、POST](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=zh-Hans#01-api) | 4:05 |
 | | [02 登录，怎样才算真的？POST、通行证、数据库](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=zh-Hans#02-login) | 2:30 |
 | | [补充 1 API key，要放哪里？.env 和 .gitignore](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=zh-Hans#s1-env) | 1:36 |
+| | [补充 2 数据库里面，长什么样子？表、行、列、SQL](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=zh-Hans#s2-database) | 1:33 |
+| | [补充 3 你的密码，网站看得到吗？哈希（Hash）](https://ai-agent-literacy.pages.dev/weeks/week11/?lang=zh-Hans#s3-hash) | 1:28 |
 | Week 12 | [01 换你当主管：带一队 AI](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=zh-Hans#01-ai-team) | 4:18 |
 | | [02 带这一队进圣诞市集](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=zh-Hans#02-market-team) | 5:22 |
 | | [补充 1 布鲁克斯定律（Brooks's Law）：开十个对话窗，会不会更快？](https://ai-agent-literacy.pages.dev/weeks/week12/?lang=zh-Hans#s2-team-size) | 2:54 |
@@ -463,7 +469,7 @@ python -m http.server 8000
 <table>
 <tr><td><b>最初の実践の場</b></td><td>国立台湾師範大学（2026 年）、授業「学習分析ツール」（Learning Analytics Tools Implementation Applications）</td></tr>
 <tr><td><b>形式</b></td><td>毎週のマイクロラーニング動画（1〜5 分、1 本にひとつの概念、チャプター・番号つき要点・タイムリンクつき）、ブラウザ上の練習用コンピューター、プロジェクト型の課題、シナリオ型の試験</td></tr>
-<tr><td><b>公開済み</b></td><td>Week 1〜12：動画 50 本、約 153 分（2026 年 12 月時点）、毎週更新</td></tr>
+<tr><td><b>公開済み</b></td><td>Week 1〜12：動画 52 本、約 156 分（2026 年 12 月時点）、毎週更新</td></tr>
 <tr><td><b>言語</b></td><td>サイトは英語・繁体字中国語・簡体字中国語・ベトナム語（日本語は未対応）で、ブラウザの言語で自動選択。Week 1〜8 は動画・練習用コンピュータ・Week 6 の試験まで完全な英語版あり</td></tr>
 <tr><td><b>アクセシビリティとプライバシー</b></td><td>Mac と Windows の両方に同じように対応。ライト／ダークテーマ、スクリーンリーダー用ラベル、動きを減らす設定。ログイン不要、Cookie なし、個人の追跡なし。視聴の進み具合は学生自身のブラウザにだけ保存</td></tr>
 <tr><td><b>ライセンス</b></td><td>コード <a href="LICENSE">MIT</a>、動画と教材 <a href="LICENSE-CONTENT.md">CC BY-NC-SA 4.0</a></td></tr>
@@ -534,6 +540,8 @@ python -m http.server 8000
 | Week 11 | [01 カードの確率は、誰が決める？API・GET・POST](https://ai-agent-literacy.pages.dev/weeks/week11/#01-api)（中国語のみ） | 4:05 |
 | | [02 ログインは、どうすれば本物？POST・通行証・データベース](https://ai-agent-literacy.pages.dev/weeks/week11/#02-login)（中国語のみ） | 2:30 |
 | | [補足 1 API キーは、どこに置く？.env と .gitignore](https://ai-agent-literacy.pages.dev/weeks/week11/#s1-env)（中国語のみ） | 1:36 |
+| | [補足 2 データベースの中は、どうなっている？テーブル・行・列・SQL](https://ai-agent-literacy.pages.dev/weeks/week11/#s2-database)（中国語のみ） | 1:33 |
+| | [補足 3 あなたのパスワード、サイトから見える？ハッシュ化](https://ai-agent-literacy.pages.dev/weeks/week11/#s3-hash)（中国語のみ） | 1:28 |
 | Week 12 | [01 今度はあなたが主管：AI チームを率いる](https://ai-agent-literacy.pages.dev/weeks/week12/#01-ai-team)（中国語のみ） | 4:18 |
 | | [02 このチームでクリスマスマーケットへ](https://ai-agent-literacy.pages.dev/weeks/week12/#02-market-team)（中国語のみ） | 5:22 |
 | | [補足 1 ブルックスの法則（Brooks's Law）：チャットを 10 個開けば、もっと速くなる？](https://ai-agent-literacy.pages.dev/weeks/week12/#s2-team-size)（中国語のみ） | 2:54 |

@@ -240,6 +240,94 @@
       </ol>
     </section>
 
+    <section class="unit unit-supp" id="s2-database" aria-labelledby="us2-title">
+      <h2 class="unit-title" id="us2-title"><span class="unit-num" data-ui="video.supp" data-n="2">補充 2</span><span data-i18n
+        data-zh-hans="数据库里面，长什么样子？表、行、列、SQL"
+        data-en="What Does a Database Look Like Inside? Tables, Rows, Columns and SQL"
+        data-vi="Bên trong cơ sở dữ liệu trông thế nào? Bảng, hàng, cột và SQL">資料庫裡面，長什麼樣子？表、列、欄、SQL</span></h2>
+
+      <div class="film">
+        <div class="player">
+          <video controls preload="metadata" playsinline data-hls="video/s2-database/hls/index.m3u8" data-poster="video/s2-database/poster.jpg" width="1920" height="1080" data-ui="video.unsupported">
+            你的瀏覽器無法播放這支影片。
+          </video>
+        </div>
+      </div>
+
+      <ol class="chapters" aria-label="影片片段（點了直接跳到那一段）" data-ui-attr="aria-label:video.chapters">
+        <li><button type="button" data-t="0"><span class="k">00:00</span><span class="t" data-i18n data-zh-hans="开场" data-en="Opening" data-vi="Mở đầu">開場</span></button></li>
+        <li><button type="button" data-t="6"><span class="k">00:06</span><span class="t" data-i18n data-zh-hans="一张一张的表：行和列" data-en="Tables: rows and columns" data-vi="Từng bảng một: hàng và cột">一張一張的表：列和欄</span></button></li>
+        <li><button type="button" data-t="28"><span class="k">00:28</span><span class="t" data-i18n data-zh-hans="为什么不用一个文件就好" data-en="Why not just one file?" data-vi="Sao không dùng một tệp cho xong?">為什麼不用一個檔案就好</span></button></li>
+        <li><button type="button" data-t="51"><span class="k">00:51</span><span class="t" data-i18n data-zh-hans="只有后端跟它说话：SQL" data-en="Only the back-end talks to it: SQL" data-vi="Chỉ back-end nói chuyện với nó: SQL">只有後端跟它說話：SQL</span></button></li>
+        <li><button type="button" data-t="69"><span class="k">01:09</span><span class="t" data-i18n data-zh-hans="交代给 Codex" data-en="Telling Codex" data-vi="Dặn Codex">交代給 Codex</span></button></li>
+        <li><button type="button" data-t="87"><span class="k">01:27</span><span class="t" data-i18n data-zh-hans="结尾" data-en="Wrap-up" data-vi="Kết">結尾</span></button></li>
+      </ol>
+
+
+      <ol class="points">
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;数据库打开来，是一张一张的表（Table）。&lt;/strong&gt;视频 02 的数据库，会员一张，收藏一张。一&lt;strong&gt;行&lt;/strong&gt;（Row）是一条数据：这一行就是小安；一&lt;strong&gt;列&lt;/strong&gt;（Column）是一种数据：这一列都是昵称。两张表用编号对起来：收藏表里的 1，就是会员表的小安。（视频是繁体中文：画面上的“列”是 Row，“欄”是 Column。）"
+          data-en="&lt;strong&gt;Open a database and you find tables.&lt;/strong&gt; The database from Video 02 has one table for members and one for the collection. A &lt;strong&gt;row&lt;/strong&gt; is one record: this row is Xiao An. A &lt;strong&gt;column&lt;/strong&gt; is one kind of data: this column holds every nickname. The two tables are matched by number: the 1 in the collection table is Xiao An in the members table."
+          data-vi="&lt;strong&gt;Mở cơ sở dữ liệu ra là từng bảng một (table).&lt;/strong&gt; Cơ sở dữ liệu trong Video 02 có một bảng thành viên và một bảng bộ sưu tập. Một &lt;strong&gt;hàng&lt;/strong&gt; (row) là một bản ghi: hàng này chính là Tiểu An. Một &lt;strong&gt;cột&lt;/strong&gt; (column) là một loại dữ liệu: cột này toàn là biệt danh. Hai bảng khớp với nhau bằng mã số: số 1 trong bảng bộ sưu tập chính là Tiểu An trong bảng thành viên."><strong>資料庫打開來，是一張一張的表（Table）。</strong>影片 02 的資料庫，會員一張，收藏一張。一<strong>列</strong>（Row）是一筆資料：這一列就是小安；一<strong>欄</strong>（Column）是一種資料：這一欄都是暱稱。兩張表用編號對起來：收藏表裡的 1，就是會員表的小安。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;为什么不用一个文件就好。&lt;/strong&gt;数据放在一个文件里，人少的时候没问题。两个人同时抽卡：两边都读到 3 张，各自加一张，写回去，后写的盖掉先写的，少记了一张。数据库会让它们一条一条来，两张都记到；数据再多，也找得快。（实测：同时 30 个请求，写文件的做法记到 27 条，数据库 30 条都在。）"
+          data-en="&lt;strong&gt;Why not keep everything in one file?&lt;/strong&gt; With few people it works. But when two people draw at the same moment, both read “3 cards”, each adds one and writes back, and the later write covers the earlier one: one card is lost. A database makes the writes take turns, so both cards are recorded, and it stays quick to search however much data there is. (Measured: with 30 requests at once, the file approach kept 27 records and the database kept all 30.)"
+          data-vi="&lt;strong&gt;Sao không để hết trong một tệp cho xong?&lt;/strong&gt; Ít người thì không sao. Nhưng khi hai người rút thẻ cùng lúc, cả hai đều đọc thấy “3 thẻ”, mỗi bên cộng thêm một rồi ghi lại, lần ghi sau đè lên lần ghi trước: mất một thẻ. Cơ sở dữ liệu bắt các lần ghi lần lượt từng cái một, nên cả hai thẻ đều được ghi; dữ liệu nhiều đến đâu cũng tìm nhanh. (Đo thực tế: 30 yêu cầu cùng lúc, cách ghi tệp chỉ giữ được 27 bản ghi, còn cơ sở dữ liệu giữ đủ 30.)"><strong>為什麼不用一個檔案就好。</strong>資料放在一個檔案裡，人少的時候沒問題。兩個人同時抽卡：兩邊都讀到 3 張，各自加一張，寫回去，後寫的蓋掉先寫的，少記了一張。資料庫會讓它們一筆一筆來，兩張都記到；資料再多，也找得快。（實測：同時 30 個請求，寫檔案的做法記到 27 筆，資料庫 30 筆都在。）</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;数据库只听后端的话&lt;/strong&gt;，后端用一种专门的语言跟它说：&lt;strong&gt;SQL（Structured Query Language）&lt;/strong&gt;。写出来像 &lt;code&gt;SELECT * FROM collection WHERE member = 1&lt;/code&gt;，意思是：从收藏这张表，找出小安的每一行。这种句子不用背，Codex 会写；你要会的，是把话说清楚：要哪张表、哪些列、谁的数据。"
+          data-en="&lt;strong&gt;The database only listens to the back-end&lt;/strong&gt;, which speaks to it in a dedicated language: &lt;strong&gt;SQL (Structured Query Language)&lt;/strong&gt;. A sentence looks like &lt;code&gt;SELECT * FROM collection WHERE member = 1&lt;/code&gt;, which means: from the collection table, find every row that belongs to Xiao An. You do not need to memorise such sentences; Codex writes them. What you need is to say things clearly: which table, which columns, whose data."
+          data-vi="&lt;strong&gt;Cơ sở dữ liệu chỉ nghe lời back-end&lt;/strong&gt;; back-end nói với nó bằng một ngôn ngữ riêng: &lt;strong&gt;SQL (Structured Query Language)&lt;/strong&gt;. Một câu trông như &lt;code&gt;SELECT * FROM collection WHERE member = 1&lt;/code&gt;, nghĩa là: từ bảng bộ sưu tập, tìm mọi hàng của Tiểu An. Những câu như vậy không cần học thuộc, Codex sẽ viết. Điều bạn cần là nói cho rõ: cần bảng nào, những cột nào, dữ liệu của ai."><strong>資料庫只聽後端的話</strong>，後端用一種專門的語言跟它說：<strong>SQL（Structured Query Language）</strong>。寫出來像 <code>SELECT * FROM collection WHERE member = 1</code>，意思是：從收藏這張表，找出小安的每一列。這種句子不用背，Codex 會寫；你要會的，是把話說清楚：要哪張表、哪些欄、誰的資料。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;换成数据库这件事，一样交代给 Codex：&lt;/strong&gt;“把 data 文件夹的文件换成数据库；每张表有哪些字段，写进 PLANS.md。”再补一句：“数据库的文件，不要被 git 收进去。”数据库里是大家的数据，它的文件不要 push 到 GitHub。"
+          data-en="&lt;strong&gt;Switching to a database is, again, something you tell Codex:&lt;/strong&gt; “Replace the files in the data folder with a database; write down in PLANS.md which columns each table has.” Then add one more sentence: “Do not let git pick up the database file.” A database holds everyone&#x27;s data, so its file must not be pushed to GitHub."
+          data-vi="&lt;strong&gt;Việc chuyển sang cơ sở dữ liệu cũng dặn Codex:&lt;/strong&gt; “Đổi các tệp trong thư mục data thành cơ sở dữ liệu; mỗi bảng có những cột nào thì ghi vào PLANS.md.” Rồi dặn thêm một câu: “Đừng để git nhận tệp cơ sở dữ liệu.” Trong cơ sở dữ liệu là dữ liệu của mọi người, nên tệp của nó không được push lên GitHub."><strong>換成資料庫這件事，一樣交代給 Codex：</strong>「把 data 資料夾的檔案換成資料庫；每張表有哪些欄位，寫進 PLANS.md。」再補一句：「資料庫的檔案，不要被 git 收進去。」資料庫裡是大家的資料，它的檔案不要 push 到 GitHub。</p></li>
+      </ol>
+    </section>
+
+    <section class="unit unit-supp" id="s3-hash" aria-labelledby="us3-title">
+      <h2 class="unit-title" id="us3-title"><span class="unit-num" data-ui="video.supp" data-n="3">補充 3</span><span data-i18n
+        data-zh-hans="你的密码，网站看得到吗？哈希（Hash）"
+        data-en="Can the Website See Your Password? Hashing"
+        data-vi="Trang web có thấy mật khẩu của bạn không? Băm (hash)">你的密碼，網站看得到嗎？雜湊（Hash）</span></h2>
+
+      <div class="film">
+        <div class="player">
+          <video controls preload="metadata" playsinline data-hls="video/s3-hash/hls/index.m3u8" data-poster="video/s3-hash/poster.jpg" width="1920" height="1080" data-ui="video.unsupported">
+            你的瀏覽器無法播放這支影片。
+          </video>
+        </div>
+      </div>
+
+      <ol class="chapters" aria-label="影片片段（點了直接跳到那一段）" data-ui-attr="aria-label:video.chapters">
+        <li><button type="button" data-t="0"><span class="k">00:00</span><span class="t" data-i18n data-zh-hans="开场" data-en="Opening" data-vi="Mở đầu">開場</span></button></li>
+        <li><button type="button" data-t="6"><span class="k">00:06</span><span class="t" data-i18n data-zh-hans="名单里，直接写着密码" data-en="The list holds the passwords as they are" data-vi="Danh sách ghi thẳng mật khẩu">名單裡，直接寫著密碼</span></button></li>
+        <li><button type="button" data-t="21"><span class="k">00:21</span><span class="t" data-i18n data-zh-hans="哈希：搅成回不去的一串" data-en="Hashing: scrambled, with no way back" data-vi="Băm: trộn thành một chuỗi không quay lại được">雜湊：攪成回不去的一串</span></button></li>
+        <li><button type="button" data-t="48"><span class="k">00:48</span><span class="t" data-i18n data-zh-hans="网站自己，也不知道你的密码" data-en="The website itself does not know your password" data-vi="Chính trang web cũng không biết mật khẩu của bạn">網站自己，也不知道你的密碼</span></button></li>
+        <li><button type="button" data-t="65"><span class="k">01:05</span><span class="t" data-i18n data-zh-hans="交代给 Codex" data-en="Telling Codex" data-vi="Dặn Codex">交代給 Codex</span></button></li>
+        <li><button type="button" data-t="82"><span class="k">01:22</span><span class="t" data-i18n data-zh-hans="结尾" data-en="Wrap-up" data-vi="Kết">結尾</span></button></li>
+      </ol>
+
+
+      <ol class="points">
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;名单里如果直接写着密码&lt;/strong&gt;，打得开这个文件的人，全部看得到。文件一旦外泄，所有人的密码一次曝光；很多人到处用同一组密码，别的网站也跟着遭殃。"
+          data-en="&lt;strong&gt;If the list holds passwords as they are&lt;/strong&gt;, anyone who can open that file sees all of them. Once the file leaks, everyone&#x27;s password is exposed at once, and because many people use the same password everywhere, other websites suffer too."
+          data-vi="&lt;strong&gt;Nếu danh sách ghi thẳng mật khẩu&lt;/strong&gt; thì ai mở được tệp đó cũng thấy hết. Tệp mà lộ ra ngoài là mật khẩu của mọi người lộ cùng một lúc; nhiều người lại dùng một mật khẩu ở khắp nơi, nên các trang web khác cũng bị vạ lây."><strong>名單裡如果直接寫著密碼</strong>，打得開這個檔的人，全部看得到。檔案一旦外流，所有人的密碼一次曝光；很多人到處用同一組密碼，別的網站也跟著遭殃。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;哈希（Hash）。&lt;/strong&gt;后端存密码之前，先把它搅成一串看不懂的字符，这个动作叫&lt;strong&gt;哈希&lt;/strong&gt;（视频里写作“雜湊”）。搅过的回不去：从这一串，算不回原本的密码。同样的密码，搅出来一定一样，所以登录时把你输入的再搅一次，拿两串来比。差一个字，整串就完全不同。比得出对不对，却看不出密码是什么。"
+          data-en="&lt;strong&gt;Hashing.&lt;/strong&gt; Before storing a password, the back-end scrambles it into a string nobody can read; this is called &lt;strong&gt;hashing&lt;/strong&gt;. There is no way back: the original password cannot be worked out from the string. The same password always gives the same string, so at login the back-end hashes what you typed and compares the two strings. Change one character and the whole string is completely different. The back-end can tell whether the password matches without being able to see what it is."
+          data-vi="&lt;strong&gt;Băm (hash).&lt;/strong&gt; Trước khi lưu mật khẩu, back-end trộn nó thành một chuỗi không ai đọc hiểu; việc này gọi là &lt;strong&gt;băm&lt;/strong&gt;. Đã băm thì không quay lại được: từ chuỗi đó không tính ngược ra mật khẩu ban đầu. Cùng một mật khẩu thì băm ra luôn giống nhau, nên khi đăng nhập, back-end băm thứ bạn gõ thêm một lần rồi so hai chuỗi. Chỉ khác một ký tự là cả chuỗi khác hẳn. Back-end biết đúng hay sai, nhưng không nhìn ra mật khẩu là gì."><strong>雜湊（Hash）。</strong>後端存密碼之前，先把它攪成一串看不懂的字，這個動作叫<strong>雜湊</strong>。攪過的回不去：從這一串，算不回原本的密碼。同樣的密碼，攪出來一定一樣，所以登入時把你打的再攪一次，拿兩串來比。差一個字，整串就完全不同。比得出對不對，卻看不出密碼是什麼。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;所以真的网站，自己也不知道你的密码。&lt;/strong&gt;忘记密码，只能重置，不能查回来。如果有网站能把你原本的密码发给你，代表它是照原样存的：那组密码，别的地方不要再用。"
+          data-en="&lt;strong&gt;So a real website does not know your password either.&lt;/strong&gt; If you forget it, the site can only let you reset it; it cannot look it up. If a website is able to send you your original password, it stored the password as it was: do not use that password anywhere else."
+          data-vi="&lt;strong&gt;Vì thế trang web thật cũng không biết mật khẩu của bạn.&lt;/strong&gt; Quên mật khẩu thì chỉ có thể đặt lại, không tra lại được. Nếu có trang web gửi được cho bạn mật khẩu ban đầu, nghĩa là nó lưu nguyên mật khẩu: mật khẩu đó đừng dùng ở nơi nào khác nữa."><strong>所以真的網站，自己也不知道你的密碼。</strong>忘記密碼，只能重設，不能查回來。如果有網站能把你原本的密碼寄給你，代表它是照原樣存的：那組密碼，別的地方不要再用。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;这件事，一样交代给 Codex&lt;/strong&gt;，一句话：“密码不要照原样存，哈希后再存；登录时，用哈希来比对。”做完自己验：打开名单，看不到任何人的密码；登录照样成功，输错照样回 401。"
+          data-en="&lt;strong&gt;This, too, is something you tell Codex&lt;/strong&gt;, in one sentence: “Do not store passwords as they are; hash them first, and compare hashes at login.” Then check for yourself: open the list and no one&#x27;s password is visible; logging in still works, and a wrong password still gets 401."
+          data-vi="&lt;strong&gt;Việc này cũng dặn Codex&lt;/strong&gt;, chỉ một câu: “Đừng lưu nguyên mật khẩu, hãy băm rồi mới lưu; khi đăng nhập thì so bằng chuỗi băm.” Làm xong tự kiểm: mở danh sách ra, không thấy mật khẩu của ai; đăng nhập vẫn thành công, gõ sai vẫn trả 401."><strong>這件事，一樣交代給 Codex</strong>，一句話：「密碼不要照原樣存，雜湊後再存；登入時，用雜湊來比對。」做完自己驗：打開名單，看不到任何人的密碼；登入照樣成功，打錯照樣回 401。</p></li>
+      </ol>
+    </section>
+
     <nav class="pager" id="pager" data-week="11" aria-label="其他週次" data-ui-attr="aria-label:pager.label"></nav>
   </main>
 
