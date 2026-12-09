@@ -360,6 +360,33 @@
         },
       },
     },
+    // 2026-12-09 Week 13：動手做一次（Next.js 的註冊、登入、資料庫；已上線：影片 01）；由 製作/week13/tools/site_week13.py 產生
+    13: {
+      status: "ready",
+      title: "動手做一次：註冊、登入、資料庫",
+      summary: "照著做一次：從空資料夾開始，用 Codex 做一個能註冊、登入的 Next.js 網站。你只做三種事：說一句話、打開網址看、打開「網路」分頁看。",
+      href: "weeks/week13/",
+      thumb: "weeks/week13/video/01-setup/thumb.jpg",
+      still: "weeks/week13/video/01-setup/poster.jpg",
+      meta: "1 支影片・共 5 分 31 秒",
+      i18n: {
+        "zh-Hans": {
+          title: "动手做一次：注册、登录、数据库",
+          summary: "照着做一次：从空文件夹开始，用 Codex 做一个能注册、登录的 Next.js 网站。你只做三件事：说一句话、打开网址看、打开“网络”面板看。",
+          meta: "1 个视频・共 5 分 31 秒",
+        },
+        en: {
+          title: "Build It Once: Sign-up, Login and a Database",
+          summary: "Build it once, step by step: from an empty folder to a Next.js site with sign-up and login, made with Codex. You do only three things: say one sentence, open the URL, and look at the Network tab.",
+          meta: "1 video · 5 min 31 s in total",
+        },
+        vi: {
+          title: "Tự tay làm một lần: đăng ký, đăng nhập, cơ sở dữ liệu",
+          summary: "Làm theo một lượt: từ một thư mục trống, dùng Codex làm một trang Next.js đăng ký, đăng nhập được. Bạn chỉ làm ba việc: nói một câu, mở địa chỉ ra xem, xem thẻ Network.",
+          meta: "1 video · tổng cộng 5 phút 31 giây",
+        },
+      },
+    },
   };
 
   // 英文版（2026-10-22）：有 thumbEn／stillEn 的週次，英文介面的首頁膠捲、全部週次清單、換頁列用英文封面。

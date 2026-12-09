@@ -202,6 +202,9 @@ body::after {
 .hw-copy { flex: none; padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink-2); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; transition: color .2s, border-color .2s; }
 .hw-copy:hover, .hw-copy:focus-visible { color: var(--ink); border-color: var(--ink-3); }
 .hw-copy.is-done { color: var(--accent); border-color: var(--accent); }
+/* 跟 Codex 說的一句話（figure.hw-verify.hw-say，2026-12-09 Week 13）：是一句話，不是程式，用內文的字型和大小；後面接「做完應該看到」那一段 */
+.hw-say pre { font-family: var(--font-body); font-size: clamp(1.02rem, 1.7vw, 1.14rem); line-height: 1.8; }
+.hw-say + p { margin-top: .9rem; }
 .hw-stage { background: #121417; }
 .hw-stage[data-mode="game"] video { pointer-events: none; }
 .hw-game { position: absolute; inset: 0; z-index: 1; visibility: hidden; }

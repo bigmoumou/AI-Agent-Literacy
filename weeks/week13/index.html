@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>
+  // 課程網址：舊的 github.io 和 learning-analytics-tools.pages.dev（2026-10-21 改名前）都轉到 ai-agent-literacy.pages.dev 的同一頁，保留 #t= 等片段
+  if (location.hostname.endsWith("github.io") || /(^|\.)learning-analytics-tools\.pages\.dev$/.test(location.hostname)) {
+    location.replace("https://ai-agent-literacy.pages.dev" + (location.pathname.replace(/^\/(Learning-Analytics-Tools|AI-Agent-Literacy)(?=\/|$)/, "") || "/") + location.search + location.hash);
+  }
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n
+  data-zh-hans="Week 13｜动手做一次：注册、登录、数据库"
+  data-en="Week 13 | Build It Once: Sign-up, Login and a Database"
+  data-vi="Tuần 13 | Tự tay làm một lần: đăng ký, đăng nhập, cơ sở dữ liệu">Week 13｜動手做一次：註冊、登入、資料庫</title>
+<meta name="description" content="Week 13：照著做一次，用 Codex 從一個空資料夾做出能註冊、登入，資料存進資料庫的 Next.js 網站。你只做三種事：跟 Codex 說一句話、打開網址看、打開開發者工具的「網路」分頁看；裝環境、下載 Next.js、寫程式，都交給 Codex。跟 Codex 說的每一句話都在頁面上，可以複製。" data-i18n-attr="content"
+  data-zh-hans="Week 13：照着做一次，用 Codex 从一个空文件夹做出能注册、登录，数据存进数据库的 Next.js 网站。你只做三件事：跟 Codex 说一句话、打开网址看、打开开发者工具的“网络”面板看；装环境、下载 Next.js、写代码，都交给 Codex。跟 Codex 说的每一句话都在页面上，可以复制。"
+  data-en="Week 13: build it once, step by step. Starting from an empty folder, use Codex to make a Next.js site where people can sign up and log in, with the data kept in a database. You do only three things: say one sentence to Codex, open the URL and look, and open the DevTools Network tab and look; installing the environment, downloading Next.js and writing the code are left to Codex. Every sentence said to Codex is on this page, ready to copy."
+  data-vi="Tuần 13: làm theo một lượt, dùng Codex biến một thư mục trống thành trang web Next.js đăng ký, đăng nhập được, dữ liệu lưu vào cơ sở dữ liệu. Bạn chỉ làm ba việc: nói một câu với Codex, mở địa chỉ ra xem, mở thẻ Network của DevTools ra xem; cài môi trường, tải Next.js, viết mã đều giao cho Codex. Mọi câu nói với Codex đều có trên trang này, sao chép được.">
+<meta name="author" content="JUNHAO CHEN">
+<meta name="copyright" content="© 2026 JUNHAO CHEN">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="../../assets/week.css">
+<!-- 多語系要比其他程式先載入（不要 defer） -->
+<script src="../../assets/i18n-strings.js"></script>
+<script src="../../assets/i18n.js"></script>
+<script src="../../assets/course.js" defer></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f6efdc'/%3E%3Cpath d='M9.5 24v-5M16 24v-9M22.5 24V8' stroke='%238a5400' stroke-width='4.2'/%3E%3C/svg%3E">
+</head>
+<body data-root="../../">
+<div class="page">
+  <header class="top">
+    <a class="brand" href="../../">
+      <span class="brand-name">AI Agent Literacy</span>
+      <span class="brand-sub" data-ui="brand.sub">學習分析工具・NTNU・Week 1 – 16</span>
+    </a>
+    <a class="pill nav-works" href="../../works/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5zm9 0h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5zm-9 9h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5v-5a.5.5 0 0 1 .5-.5zm9 0h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5v-5a.5.5 0 0 1 .5-.5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-ui="nav.works">作品集</span></a>
+    <a class="pill icon-only nav-gh" href="https://github.com/bigmoumou/AI-Agent-Literacy" aria-label="GitHub 原始碼" data-ui-attr="aria-label:home.github"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-3.1 19.1c.5.1.7-.2.7-.5v-1.7c-2.7.6-3.3-1.3-3.3-1.3-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.2-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.2-.4-1.2.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.8-2.3 4.7-4.5 4.9.4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A9.8 9.8 0 0 0 12 2.2z"/></svg></a>
+    <button class="pill icon-only" id="themeBtn" type="button">深色</button>
+  </header>
+
+  <main>
+    <div class="head">
+      <p class="kicker"><span class="dot" aria-hidden="true"></span>WEEK 13</p>
+      <h1 data-i18n
+        data-zh-hans="动手做一次：注册、登录、数据库"
+        data-en="Build It Once: Sign-up, Login and a Database"
+        data-vi="Tự tay làm một lần: đăng ký, đăng nhập, cơ sở dữ liệu">動手做一次：註冊、登入、資料庫</h1>
+      <p class="lede" data-i18n
+        data-zh-hans="这周照着做一次：从一个空文件夹开始，用 Codex 做出能注册、登录，数据存进数据库的网站（Next.js，沿用小安俱乐部）。从头到尾，你只做三件事：跟 Codex 说一句话、打开网址看、打开开发者工具的“网络”面板看；装环境、下载 Next.js、写代码，都交给 Codex。要跟 Codex 说的句子都放在视频下面，可以复制。这周一共三个视频：01 环境和前端、02 API 和后端、03 数据库；视频 01 先上线，02、03 之后上线。"
+        data-en="This week you build it once, step by step: starting from an empty folder, you use Codex to make a website where people can sign up and log in, with the data kept in a database (Next.js, continuing Xiao An Club). From start to finish you do only three things: say one sentence to Codex, open the URL and look, and open the DevTools Network tab and look; installing the environment, downloading Next.js and writing the code are all left to Codex. The sentences to say to Codex are below each video, ready to copy. The week has three videos: 01 on the environment and the front-end, 02 on the API and the back-end, and 03 on the database. Video 01 is out first; 02 and 03 will follow."
+        data-vi="Tuần này làm theo một lượt: bắt đầu từ một thư mục trống, dùng Codex làm ra một trang web đăng ký, đăng nhập được, dữ liệu lưu vào cơ sở dữ liệu (Next.js, tiếp tục với Câu lạc bộ Tiểu An). Từ đầu đến cuối, bạn chỉ làm ba việc: nói một câu với Codex, mở địa chỉ ra xem, mở thẻ Network của DevTools ra xem; cài môi trường, tải Next.js, viết mã đều giao cho Codex. Những câu cần nói với Codex đều nằm bên dưới video, sao chép được. Tuần này có ba video: 01 về môi trường và front-end, 02 về API và back-end, 03 về cơ sở dữ liệu; video 01 ra mắt trước, 02 và 03 sẽ ra mắt sau.">這週照著做一次：從一個空資料夾開始，用 Codex 做出能註冊、登入，資料存進資料庫的網站（Next.js，沿用小安俱樂部）。從頭到尾，你只做三種事：跟 Codex 說一句話、打開網址看、打開開發者工具的「網路」分頁看；裝環境、下載 Next.js、寫程式，都交給 Codex。要跟 Codex 說的句子都放在影片下面，可以複製。這週一共三支影片：01 環境和前端、02 API 和後端、03 資料庫；影片 01 先上線，02、03 之後上線。</p>
+      <p class="lang-note" data-ui="video.note"></p>
+    </div>
+
+    <!-- 2026-12-09 Week 13：動手做一次（Next.js 的註冊、登入、資料庫，照著做）。影片 01「空資料夾，怎麼變成網站？環境、Next.js、頁面」。原始檔在 製作/week13/。
+         這一頁由 製作/week13/tools/site_week13.py 產生（文字四種語言在 units_week13.py，可以重跑）。
+         一支影片一個 section：id 和 video/ 裡的資料夾同名；影片、片段、重點都由 assets/video.js 接起來。
+         跟 Codex 說的句子放在 figure.hw-verify.hw-say（「複製」也是 video.js 接的）；繁中和實跑紀錄 runs.js 的 prompt 一字不差，產生時會比對。 -->
+
+    <section class="unit" id="01-setup" aria-labelledby="u01-title">
+      <h2 class="unit-title" id="u01-title"><span class="unit-num" data-ui="video.n" data-n="01">影片 01</span><span data-i18n
+        data-zh-hans="空文件夹，怎么变成网站？环境、Next.js、页面"
+        data-en="How Does an Empty Folder Become a Website? Environment, Next.js and Pages"
+        data-vi="Thư mục trống trở thành trang web bằng cách nào? Môi trường, Next.js và các trang">空資料夾，怎麼變成網站？環境、Next.js、頁面</span></h2>
+
+      <div class="film">
+        <div class="player">
+          <video controls preload="metadata" playsinline data-hls="video/01-setup/hls/index.m3u8" data-poster="video/01-setup/poster.jpg" width="1920" height="1080" data-ui="video.unsupported">
+            你的瀏覽器無法播放這支影片。
+          </video>
+        </div>
+      </div>
+
+      <ol class="chapters" aria-label="影片片段（點了直接跳到那一段）" data-ui-attr="aria-label:video.chapters">
+        <li><button type="button" data-t="0"><span class="k">00:00</span><span class="t" data-i18n data-zh-hans="开场" data-en="Opening" data-vi="Mở đầu">開場</span></button></li>
+        <li><button type="button" data-t="6"><span class="k">00:06</span><span class="t" data-i18n data-zh-hans="今天的路线：你只做三件事" data-en="Today’s route: you do only three things" data-vi="Lộ trình hôm nay: bạn chỉ làm ba việc">今天的路線：你只做三種事</span></button></li>
+        <li><button type="button" data-t="25"><span class="k">00:25</span><span class="t" data-i18n data-zh-hans="新建一个文件夹：名字用英文小写" data-en="Make a folder with a lowercase English name" data-vi="Tạo một thư mục, tên viết thường bằng tiếng Anh">開一個資料夾：名字用英文小寫</span></button></li>
+        <li><button type="button" data-t="46"><span class="k">00:46</span><span class="t" data-i18n data-zh-hans="第一句：把环境装好" data-en="Sentence 1: setting up the environment" data-vi="Câu thứ nhất: cài đặt môi trường">第一句：把環境裝好</span></button></li>
+        <li><button type="button" data-t="78"><span class="k">01:18</span><span class="t" data-i18n data-zh-hans="另一台 Mac：没有 Node.js，Codex 自己装" data-en="Another Mac: no Node.js, so Codex installs it" data-vi="Một máy Mac khác: không có Node.js, Codex tự cài">另一台 Mac：沒有 Node.js，Codex 自己裝</span></button></li>
+        <li><button type="button" data-t="127"><span class="k">02:07</span><span class="t" data-i18n data-zh-hans="第二句：下载 Next.js" data-en="Sentence 2: downloading Next.js" data-vi="Câu thứ hai: tải Next.js">第二句：下載 Next.js</span></button></li>
+        <li><button type="button" data-t="175"><span class="k">02:55</span><span class="t" data-i18n data-zh-hans="检查点：打开网址看" data-en="Checkpoint: open the URL and look" data-vi="Điểm kiểm tra: mở địa chỉ ra xem">檢查點：打開網址看</span></button></li>
+        <li><button type="button" data-t="192"><span class="k">03:12</span><span class="t" data-i18n data-zh-hans="第三句：四个页面" data-en="Sentence 3: four pages" data-vi="Câu thứ ba: bốn trang">第三句：四個頁面</span></button></li>
+        <li><button type="button" data-t="235"><span class="k">03:55</span><span class="t" data-i18n data-zh-hans="一个文件夹，对应一个网址" data-en="One folder, one URL" data-vi="Mỗi thư mục ứng với một địa chỉ">一個資料夾，對一個網址</span></button></li>
+        <li><button type="button" data-t="264"><span class="k">04:24</span><span class="t" data-i18n data-zh-hans="点了，没反应" data-en="Clicked, and nothing happens" data-vi="Bấm rồi mà không có phản ứng">按了，沒反應</span></button></li>
+        <li><button type="button" data-t="277"><span class="k">04:37</span><span class="t" data-i18n data-zh-hans="打开开发者工具，看“网络”面板" data-en="Opening DevTools and the Network tab" data-vi="Mở DevTools, xem thẻ Network">打開開發者工具，看「網路」分頁</span></button></li>
+        <li><button type="button" data-t="317"><span class="k">05:17</span><span class="t" data-i18n data-zh-hans="做完这个视频，应该有的四样" data-en="Four things you should have by now" data-vi="Làm xong video này: bốn thứ bạn phải có">做完這一支，應該有的四樣</span></button></li>
+        <li><button type="button" data-t="324"><span class="k">05:24</span><span class="t" data-i18n data-zh-hans="结尾" data-en="Wrap-up" data-vi="Kết">結尾</span></button></li>
+      </ol>
+
+      <ol class="points">
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;先自己新建一个空文件夹&lt;/strong&gt;，名字用英文小写，例如 &lt;code&gt;xiaoan-club&lt;/code&gt;（单词之间用 &lt;code&gt;-&lt;/code&gt; 连起来）。再在 Codex 里把它打开成项目：侧边栏出现 &lt;code&gt;xiaoan-club&lt;/code&gt;，就可以开始说话。下面三句都在这个项目的同一个对话里依次说，Codex 记得前面做过什么。"
+          data-en="&lt;strong&gt;First make an empty folder yourself&lt;/strong&gt; with a lowercase English name, such as &lt;code&gt;xiaoan-club&lt;/code&gt; (words joined with &lt;code&gt;-&lt;/code&gt;). Then open it as a project in Codex: once &lt;code&gt;xiaoan-club&lt;/code&gt; appears in the sidebar, you can start talking. Say the three sentences below in order, in the same chat of this project; Codex remembers what it has already done."
+          data-vi="&lt;strong&gt;Trước hết, tự tạo một thư mục trống&lt;/strong&gt;, đặt tên bằng chữ thường tiếng Anh, ví dụ &lt;code&gt;xiaoan-club&lt;/code&gt; (các từ nối với nhau bằng &lt;code&gt;-&lt;/code&gt;). Rồi mở nó thành dự án trong Codex: khi &lt;code&gt;xiaoan-club&lt;/code&gt; hiện ra ở thanh bên là có thể bắt đầu nói. Ba câu bên dưới nói lần lượt trong cùng một cuộc trò chuyện của dự án này; Codex nhớ những gì nó đã làm trước đó."><strong>先自己開一個空資料夾</strong>，名字用英文小寫，例如 <code>xiaoan-club</code>（單字之間用 <code>-</code> 連起來）。再在 Codex 把它開成專案：側邊欄出現 <code>xiaoan-club</code>，就可以開始說話。下面三句都在這個專案的同一個對話裡依序說，Codex 記得前面做過什麼。</p></li>
+        <li><div class="hw-li"><p data-i18n
+          data-zh-hans="&lt;strong&gt;第一句：把环境装好。&lt;/strong&gt;不用先知道要装什么，Codex 会自己检查，缺什么就装。过程中出现的命令都是它输入的，你不用背，也不用自己输入；它动手前如果先问你“可以执行吗？”，看一眼它要做什么，没问题再点允许。"
+          data-en="&lt;strong&gt;Sentence 1: setting up the environment.&lt;/strong&gt; You do not need to know what to install: Codex checks by itself and installs whatever is missing. The commands that appear along the way are typed by Codex, so there is nothing to memorise or type yourself. If it asks “Can I run this?” before acting, look at what it wants to do, and allow it if that is fine."
+          data-vi="&lt;strong&gt;Câu thứ nhất: cài đặt môi trường.&lt;/strong&gt; Không cần biết trước phải cài gì: Codex tự kiểm tra, thiếu gì thì cài. Các lệnh xuất hiện trong lúc đó đều do Codex gõ, bạn không cần thuộc, cũng không cần tự gõ; nếu trước khi làm nó hỏi “Có được chạy không?”, hãy xem qua nó định làm gì, ổn thì bấm cho phép."><strong>第一句：把環境裝好。</strong>不用先知道要裝什麼，Codex 會自己檢查，缺什麼就裝。過程中出現的指令都是它打的，你不用背，也不用自己打；它動手前如果先問你「可以執行嗎？」，看一眼它要做什麼，沒問題再按允許。</p>
+          <figure class="hw-verify hw-say">
+            <figcaption><span data-i18n data-zh-hans="跟 Codex 说的第一句" data-en="Sentence 1 to Codex (translated)" data-vi="Câu thứ nhất nói với Codex (bản dịch)">跟 Codex 說的第一句</span><button type="button" class="hw-copy" data-ui="hw.copy">複製</button></figcaption>
+            <pre data-i18n
+              data-zh-hans="我想用 Next.js 做一个网站。请先检查这台电脑有没有 Next.js 需要的环境，缺什么就帮我装好。装完告诉我装了什么、是哪个版本。"
+              data-en="I want to build a website with Next.js. First, check whether this computer has the environment Next.js needs, and install whatever is missing. When you are done, tell me what you installed and which version."
+              data-vi="Tôi muốn làm một trang web bằng Next.js. Trước hết, hãy kiểm tra máy này đã có môi trường mà Next.js cần chưa, thiếu gì thì cài giúp tôi. Cài xong, cho tôi biết bạn đã cài gì, phiên bản nào.">我想用 Next.js 做一個網站。請先檢查這台電腦有沒有 Next.js 需要的環境，缺什麼就幫我裝好。裝完告訴我裝了什麼、是哪一版。</pre>
+          </figure>
+          <p data-i18n
+          data-zh-hans="&lt;strong&gt;做完应该看到：&lt;/strong&gt;Codex 的回复里有 Node.js 的版本，而且是 20.9 以上。Node.js 让电脑能执行 JavaScript 程序，Next.js 靠它才跑得起来。视频里这台本来就有（22.21.1），Codex 说不用补装；另一台 Mac 没有，Codex 自己查版本、下载、安装（26.14.0，花了 1 分 25 秒）。版本和视频不一样没关系。"
+          data-en="&lt;strong&gt;What you should see:&lt;/strong&gt; Codex’s reply names a Node.js version, 20.9 or later. Node.js lets a computer run JavaScript programs, and Next.js needs it to run. The computer in the video already had it (22.21.1), so Codex said nothing needed installing; another Mac did not, so Codex looked up the version, downloaded it and installed it (26.14.0, in 1 min 25 s). A different version from the one in the video is fine."
+          data-vi="&lt;strong&gt;Làm xong phải thấy:&lt;/strong&gt; trong phần trả lời của Codex có phiên bản Node.js, từ 20.9 trở lên. Node.js giúp máy tính chạy được chương trình JavaScript, Next.js cần nó mới chạy được. Máy trong video đã có sẵn (22.21.1), Codex nói không cần cài thêm; một máy Mac khác chưa có, Codex tự tra phiên bản, tải về và cài đặt (26.14.0, mất 1 phút 25 giây). Phiên bản khác với trong video cũng không sao."><strong>做完應該看到：</strong>Codex 的回報裡有 Node.js 的版本，而且是 20.9 以上。Node.js 讓電腦能執行 JavaScript 的程式，Next.js 靠它才跑得起來。影片裡這台本來就有（22.21.1），Codex 說不用補裝；另一台 Mac 沒有，Codex 自己查版本、下載、安裝（26.14.0，花了 1 分 25 秒）。版本和影片不一樣沒關係。</p></div></li>
+        <li><div class="hw-li"><p data-i18n
+          data-zh-hans="&lt;strong&gt;第二句：下载 Next.js。&lt;/strong&gt;在同一个对话里接着说。Codex 用 Next.js 官方的新建项目工具，下载 Next.js 会用到的软件包（视频里是 435 个，花了 25 秒；网络慢会更久），再把开发服务器开起来：开在你自己电脑上的服务器，做网站时用。"
+          data-en="&lt;strong&gt;Sentence 2: downloading Next.js.&lt;/strong&gt; Say it in the same chat. Codex uses the official Next.js tool for creating projects, which downloads the packages Next.js needs (435 in the video, in 25 seconds; longer on a slow network), and then starts the development server: a server running on your own computer, used while you build the site."
+          data-vi="&lt;strong&gt;Câu thứ hai: tải Next.js.&lt;/strong&gt; Nói tiếp trong cùng cuộc trò chuyện. Codex dùng công cụ tạo dự án chính thức của Next.js, tải về các gói mà Next.js cần (trong video là 435 gói, mất 25 giây; mạng chậm sẽ lâu hơn), rồi bật máy chủ phát triển: máy chủ chạy ngay trên máy của bạn, dùng trong lúc làm trang web."><strong>第二句：下載 Next.js。</strong>在同一個對話接著說。Codex 用 Next.js 官方的開專案工具，下載 Next.js 會用到的套件（影片裡 435 個，花了 25 秒；網路慢會更久），再把開發伺服器開起來：開在你自己電腦上的伺服器，做網站時用。</p>
+          <figure class="hw-verify hw-say">
+            <figcaption><span data-i18n data-zh-hans="跟 Codex 说的第二句" data-en="Sentence 2 to Codex (translated)" data-vi="Câu thứ hai nói với Codex (bản dịch)">跟 Codex 說的第二句</span><button type="button" class="hw-copy" data-ui="hw.copy">複製</button></figcaption>
+            <pre data-i18n
+              data-zh-hans="帮我下载 Next.js，在这个文件夹新建一个项目，选项都用默认值。做完把开发服务器开起来，告诉我网址。"
+              data-en="Download Next.js for me and create a new project in this folder, with all the default options. When that is done, start the development server and tell me the URL."
+              data-vi="Tải Next.js giúp tôi, tạo một dự án mới trong thư mục này, các tùy chọn đều để mặc định. Làm xong thì bật máy chủ phát triển lên và cho tôi biết địa chỉ.">幫我下載 Next.js，在這個資料夾開一個新專案，選項都用預設。做完把開發伺服器開起來，告訴我網址。</pre>
+          </figure>
+          <p data-i18n
+          data-zh-hans="&lt;strong&gt;做完应该看到：&lt;/strong&gt;文件夹里多了 &lt;code&gt;app&lt;/code&gt;（页面放这里）、&lt;code&gt;package.json&lt;/code&gt;、&lt;code&gt;node_modules&lt;/code&gt;（下载回来的软件包，很大，不用交）。用浏览器打开 Codex 给你的网址（这次是 &lt;code&gt;localhost:3000&lt;/code&gt;，你的号码不一样没关系），会看到 Next.js 的默认页面。"
+          data-en="&lt;strong&gt;What you should see:&lt;/strong&gt; the folder now contains &lt;code&gt;app&lt;/code&gt; (where the pages go), &lt;code&gt;package.json&lt;/code&gt; and &lt;code&gt;node_modules&lt;/code&gt; (the downloaded packages: large, and not handed in). Open the URL Codex reports in your browser (this time &lt;code&gt;localhost:3000&lt;/code&gt;; a different number is fine) and you see the Next.js default page."
+          data-vi="&lt;strong&gt;Làm xong phải thấy:&lt;/strong&gt; trong thư mục có thêm &lt;code&gt;app&lt;/code&gt; (nơi đặt các trang), &lt;code&gt;package.json&lt;/code&gt;, &lt;code&gt;node_modules&lt;/code&gt; (các gói tải về: rất lớn, không cần nộp). Mở địa chỉ Codex báo lại bằng trình duyệt (lần này là &lt;code&gt;localhost:3000&lt;/code&gt;; số của bạn khác cũng không sao), sẽ thấy trang mặc định của Next.js."><strong>做完應該看到：</strong>資料夾裡多了 <code>app</code>（頁面放這裡）、<code>package.json</code>、<code>node_modules</code>（下載回來的套件，很大，不用交）。用瀏覽器打開 Codex 回報的網址（這次是 <code>localhost:3000</code>，你的號碼不一樣沒關係），會看到 Next.js 的預設頁。</p></div></li>
+        <li><div class="hw-li"><p data-i18n
+          data-zh-hans="&lt;strong&gt;第三句：四个页面。&lt;/strong&gt;页面和网址自己讲清楚，范围也讲清楚：这个视频只做前端，按钮先不要有作用。Codex 会先读 Next.js 附带的说明再动手，视频里花了 4 分 58 秒。"
+          data-en="&lt;strong&gt;Sentence 3: four pages.&lt;/strong&gt; Spell out the pages and their URLs yourself, and the scope as well: this video covers only the front-end, so the buttons should do nothing yet. Codex reads the guides that come with Next.js before it starts; in the video it took 4 min 58 s."
+          data-vi="&lt;strong&gt;Câu thứ ba: bốn trang.&lt;/strong&gt; Tự nói rõ các trang và địa chỉ, nói rõ cả phạm vi: video này chỉ làm front-end, nút bấm tạm thời chưa có tác dụng. Codex sẽ đọc tài liệu đi kèm Next.js trước rồi mới làm; trong video mất 4 phút 58 giây."><strong>第三句：四個頁面。</strong>頁面和網址自己講清楚，範圍也講清楚：這一支只做前端，按鈕先不要有作用。Codex 會先讀 Next.js 隨附的說明再動手，影片裡花了 4 分 58 秒。</p>
+          <figure class="hw-verify hw-say">
+            <figcaption><span data-i18n data-zh-hans="跟 Codex 说的第三句" data-en="Sentence 3 to Codex (translated)" data-vi="Câu thứ ba nói với Codex (bản dịch)">跟 Codex 說的第三句</span><button type="button" class="hw-copy" data-ui="hw.copy">複製</button></figcaption>
+            <pre data-i18n
+              data-zh-hans="这个网站叫“小安俱乐部”。做四个页面：首页 /、注册 /register、登录 /login、会员专区 /me。页头放在共用的布局里，每一页都有。注册和登录先只做界面：昵称、密码两个输入框和一个按钮，点了先不要有作用。"
+              data-en="This site is called “Xiao An Club”. Make four pages: the home page /, sign-up /register, login /login and the members’ area /me. Put the header in the shared layout so every page has it. For now, sign-up and login are only the screen: two fields, nickname and password, and a button that does nothing yet when clicked."
+              data-vi="Trang web này tên là “Câu lạc bộ Tiểu An”. Làm bốn trang: trang chủ /, đăng ký /register, đăng nhập /login, khu thành viên /me. Phần đầu trang đặt trong bố cục dùng chung, trang nào cũng có. Đăng ký và đăng nhập tạm thời chỉ làm giao diện: hai ô biệt danh, mật khẩu và một nút, bấm vào tạm thời chưa có tác dụng gì.">這個網站叫「小安俱樂部」。做四個頁面：首頁 /、註冊 /register、登入 /login、會員專區 /me。頁首放在共用的版面，每一頁都有。註冊和登入先只做畫面：暱稱、密碼兩個欄位和一個按鈕，按了先不要有作用。</pre>
+          </figure>
+          <p data-i18n
+          data-zh-hans="&lt;strong&gt;做完应该看到：&lt;/strong&gt;四个网址都打得开（&lt;code&gt;/&lt;/code&gt;、&lt;code&gt;/register&lt;/code&gt;、&lt;code&gt;/login&lt;/code&gt;、&lt;code&gt;/me&lt;/code&gt;），每一页都有页头。&lt;code&gt;app&lt;/code&gt; 里一个文件夹对应一个网址：&lt;code&gt;app/register&lt;/code&gt; 就是 &lt;code&gt;/register&lt;/code&gt;；页头放在共用的布局 &lt;code&gt;layout.tsx&lt;/code&gt; 里，所以每一页都有。画面和视频不一样没关系：Codex 每次做出来的不会一模一样，要看的是网址打得开、页头和输入框都在。"
+          data-en="&lt;strong&gt;What you should see:&lt;/strong&gt; all four URLs open (&lt;code&gt;/&lt;/code&gt;, &lt;code&gt;/register&lt;/code&gt;, &lt;code&gt;/login&lt;/code&gt;, &lt;code&gt;/me&lt;/code&gt;) and every page has the header. In &lt;code&gt;app&lt;/code&gt;, one folder is one URL: &lt;code&gt;app/register&lt;/code&gt; is &lt;code&gt;/register&lt;/code&gt;; the header is in the shared layout, &lt;code&gt;layout.tsx&lt;/code&gt;, which is why every page has it. Your pages may look different from the video: Codex never makes exactly the same thing twice, and what you check is that the URLs open and the header and fields are there."
+          data-vi="&lt;strong&gt;Làm xong phải thấy:&lt;/strong&gt; cả bốn địa chỉ đều mở được (&lt;code&gt;/&lt;/code&gt;, &lt;code&gt;/register&lt;/code&gt;, &lt;code&gt;/login&lt;/code&gt;, &lt;code&gt;/me&lt;/code&gt;), trang nào cũng có phần đầu trang. Trong &lt;code&gt;app&lt;/code&gt;, mỗi thư mục ứng với một địa chỉ: &lt;code&gt;app/register&lt;/code&gt; chính là &lt;code&gt;/register&lt;/code&gt;; phần đầu trang nằm trong bố cục dùng chung &lt;code&gt;layout.tsx&lt;/code&gt;, nên trang nào cũng có. Giao diện khác với trong video cũng không sao: mỗi lần Codex làm ra sẽ không giống hệt nhau, điều cần kiểm là địa chỉ mở được, có phần đầu trang và các ô nhập."><strong>做完應該看到：</strong>四個網址都打得開（<code>/</code>、<code>/register</code>、<code>/login</code>、<code>/me</code>），每一頁都有頁首。<code>app</code> 裡一個資料夾對一個網址：<code>app/register</code> 就是 <code>/register</code>；頁首放在共用的版面 <code>layout.tsx</code>，所以每一頁都有。畫面和影片不一樣沒關係：Codex 每次做出來的不會一模一樣，要看的是網址打得開、頁首和欄位都在。</p></div></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;点了注册，什么都没发生&lt;/strong&gt;：这正是我们要的，这个视频只做界面。用开发者工具确认：在网页空白的地方点右键 →“检查”（或按 F12，Mac 按 ⌥⌘I），点“网络”面板，刷新一次（开发者工具打开以后才开始记录），第一行就是这一页，“状态”是 200。再点清除按钮，点一次注册：列表还是空的，一个请求都没有发出去。要记住一个人，得请后端做事，这是下一个视频的事。"
+          data-en="&lt;strong&gt;Click the sign-up button and nothing happens&lt;/strong&gt;: that is what we want, since this video makes only the screens. Check it with DevTools: right-click an empty spot on the page and choose Inspect (or press F12; on a Mac, ⌥⌘I), click the Network tab and reload once (DevTools records only while it is open); the first row is this page, with Status 200. Then press the clear button and click the sign-up button again: the list stays empty, so not a single request was sent. Remembering a person takes the back-end, and that is the next video."
+          data-vi="&lt;strong&gt;Bấm nút đăng ký mà không có gì xảy ra&lt;/strong&gt;: đó chính là điều ta muốn, video này chỉ làm giao diện. Kiểm tra bằng DevTools: nhấp chuột phải vào chỗ trống trên trang → “Kiểm tra” (hoặc nhấn F12, trên Mac nhấn ⌥⌘I), bấm thẻ Network rồi tải lại trang một lần (DevTools chỉ ghi lại khi đang mở); dòng đầu tiên chính là trang này, Status là 200. Sau đó bấm nút xóa, rồi bấm đăng ký thêm một lần: danh sách vẫn trống, không có yêu cầu nào được gửi đi. Muốn ghi nhớ một người thì phải nhờ back-end làm việc, đó là việc của video tiếp theo."><strong>按下註冊，什麼都沒發生</strong>：這是我們要的，這一支只做畫面。用開發者工具確認：在網頁空白的地方按右鍵 →「檢查」（或按 F12，Mac 按 ⌥⌘I），點「網路」分頁，重新整理一次（開發者工具打開以後才開始記錄），第一列就是這一頁，「狀態」是 200。再按清除鈕，按一次註冊：清單還是空的，一筆請求都沒有送出去。要記住一個人，得請後端做事，這是下一支的事。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;看下一个视频之前，先对一下这四样：&lt;/strong&gt;Node.js 20.9 以上；&lt;code&gt;xiaoan-club&lt;/code&gt; 文件夹，里面是 Next.js 项目；四个打得开的网址；点了还没有反应的注册按钮。少一样，先补好再看下一个视频。"
+          data-en="&lt;strong&gt;Before the next video, check these four things:&lt;/strong&gt; Node.js 20.9 or later; the &lt;code&gt;xiaoan-club&lt;/code&gt; folder with a Next.js project in it; four URLs that open; a sign-up button that does nothing yet. If one is missing, fix it before watching the next video."
+          data-vi="&lt;strong&gt;Trước khi xem video tiếp theo, hãy đối chiếu bốn thứ:&lt;/strong&gt; Node.js từ 20.9 trở lên; thư mục &lt;code&gt;xiaoan-club&lt;/code&gt; chứa một dự án Next.js; bốn địa chỉ mở được; nút đăng ký bấm vào vẫn chưa có phản ứng. Thiếu thứ nào thì bổ sung trước rồi hãy xem video tiếp theo."><strong>看下一支之前，先對一下這四樣：</strong>Node.js 20.9 以上；<code>xiaoan-club</code> 資料夾，裡面是 Next.js 專案；四個打得開的網址；按了還沒有反應的註冊按鈕。少一樣，先補好再看下一支。</p></li>
+        <li><p data-i18n
+          data-zh-hans="&lt;strong&gt;卡住的时候。&lt;/strong&gt;看到错误信息，整段贴给 Codex，请它处理。网址打不开，请 Codex 把开发服务器重新开起来。网址不是 3000 没关系：3000 被别的程序占用时，开发服务器会自己换一个号码，以 Codex 给你的为准（&lt;a href=&#x27;../week10/#s1-localhost&#x27;&gt;Week 10 补充 1&lt;/a&gt;）。文件夹名字用英文小写：名字有中文（&lt;code&gt;小安俱乐部&lt;/code&gt;）、空格（&lt;code&gt;My App&lt;/code&gt;）或大写（&lt;code&gt;XiaoAn&lt;/code&gt;），新建项目的工具会拒绝；放在中文名字的文件夹里面没关系。"
+          data-en="&lt;strong&gt;When you get stuck.&lt;/strong&gt; If you see an error message, paste the whole message to Codex and ask it to deal with it. If the URL will not open, ask Codex to start the development server again. A number other than 3000 is fine: when 3000 is taken by another program, the development server picks another number by itself, so use the URL Codex reports (&lt;a href=&#x27;../week10/#s1-localhost&#x27;&gt;Week 10 Extra 1&lt;/a&gt;). Name the folder in lowercase English: a name with Chinese characters (&lt;code&gt;小安俱樂部&lt;/code&gt;), a space (&lt;code&gt;My App&lt;/code&gt;) or capital letters (&lt;code&gt;XiaoAn&lt;/code&gt;) is refused by the project-creation tool; a folder with a Chinese name further up the path is fine."
+          data-vi="&lt;strong&gt;Khi bị kẹt.&lt;/strong&gt; Thấy thông báo lỗi thì dán nguyên đoạn cho Codex và nhờ nó xử lý. Địa chỉ không mở được thì nhờ Codex bật lại máy chủ phát triển. Không phải số 3000 cũng không sao: khi 3000 đã bị chương trình khác dùng, máy chủ phát triển sẽ tự đổi sang số khác, hãy lấy địa chỉ Codex báo lại làm chuẩn (&lt;a href=&#x27;../week10/#s1-localhost&#x27;&gt;Tuần 10, Bổ sung 1&lt;/a&gt;). Đặt tên thư mục bằng chữ thường tiếng Anh: tên có chữ Hán (&lt;code&gt;小安俱樂部&lt;/code&gt;), có dấu cách (&lt;code&gt;My App&lt;/code&gt;) hoặc chữ hoa (&lt;code&gt;XiaoAn&lt;/code&gt;) sẽ bị công cụ tạo dự án từ chối; thư mục cha có tên tiếng Trung thì không sao."><strong>卡住的時候。</strong>看到錯誤訊息，整段貼給 Codex，請它處理。網址打不開，請 Codex 把開發伺服器重開。網址不是 3000 沒關係：3000 被別的程式用掉時，開發伺服器會自己換一個號碼，以 Codex 回報的為準（<a href="../week10/#s1-localhost">Week 10 補充 1</a>）。資料夾名字用英文小寫：名字有中文（<code>小安俱樂部</code>）、空白（<code>My App</code>）或大寫（<code>XiaoAn</code>），開專案的工具會拒絕；放在中文名字的資料夾裡面沒關係。</p></li>
+      </ol>
+    </section>
+
+    <nav class="pager" id="pager" data-week="13" aria-label="其他週次" data-ui-attr="aria-label:pager.label"></nav>
+  </main>
+
+  <footer class="foot">
+    <span>Learning Analytics Tools Implementation Applications (NTNU)</span>
+    <span><span data-ui="footer.copyright">Copyright © 2026 JUNHAO CHEN・程式碼 MIT・內容 CC BY-NC-SA 4.0</span> <a class="foot-lic" href="https://github.com/bigmoumou/AI-Agent-Literacy#授權" data-ui="footer.license" data-ui-attr="href:footer.licenseUrl">授權說明</a></span>
+    <a href="../../" data-ui="nav.home">回到課程首頁</a>
+  </footer>
+</div>
+
+<!-- 先 hls.js、再 video.js（播放、片段、#t= 連結都在 video.js） -->
+<script src="../../assets/vendor/hls.light.min.js"></script>
+<script src="../../assets/video.js"></script>
+</body>
+</html>
