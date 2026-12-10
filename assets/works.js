@@ -9,7 +9,7 @@
      列表、上一位／下一位、首頁的縮圖預覽都用同一個順序。星號接在代號後面。
    - kind: "grades" 的分類是成績公告，不是作品：分類頁畫一張表（名次、遮蔽後的學號、回合成績、附註），
      沒有縮圖也不能打開。有分數的照分數排、同分同名次；score 是 null 的（60 分以下不公布）排在最後、
-     照代號排、不給名次，分數只寫「≤60」。
+     照代號排、不給名次，分數只寫「–」。
    ========================================================================== */
 (function () {
   "use strict";
@@ -52,7 +52,7 @@
       const grades = isGrades(c);
       const n = grades ? (c.grades || []).length : (c.items || []).length;
       const meta = !n ? t("works.empty", null, "作品整理中")
-        : grades ? t("works.gradesCount", { n }, `${n} 位同學的成績`) : t("works.count", { n }, `${n} 件作品`);
+        : grades ? t("works.gradesCount", { n }, `${n} 位同學`) : t("works.count", { n }, `${n} 件作品`);
       const wk = c.week ? t("week.n", { n: c.week }, `Week ${c.week}`) : "";
       const metaLine = wk ? t("fmt.dot", { a: meta, b: wk }, `${meta}・${wk}`) : meta;
       const peek = grades ? "" : byStars(c.items || []).slice(0, 4).map((it) => `<img src="${esc(c.slug)}/_thumbs/${esc(it.code)}.jpg" alt="" loading="lazy">`).join("");
@@ -109,8 +109,8 @@
   function renderGrades() {
     const rows = gradeRows();
     const kicker = `${t("works.kicker", null, "作品集")} ／ ${pad(catIndex + 1)}`;
-    const hiddenTxt = t("works.hidden", null, "≤60");
-    const hiddenLabel = t("works.hiddenLabel", null, "60 分以下，不公布");
+    const hiddenTxt = t("works.hidden", null, "–");
+    const hiddenLabel = t("works.hiddenLabel", null, "不公布");
     const th = (cls, key, zh) => `<th class="${cls}" role="columnheader" scope="col">${esc(t(key, null, zh))}</th>`;
     const body = rows.map(({ g, rank }) =>
       `<tr role="row"${rank ? (rank <= 3 ? ' class="is-top"' : "") : ' class="is-hidden"'}>` +
