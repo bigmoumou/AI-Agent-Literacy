@@ -3,6 +3,7 @@
    - 練習分類：細線分隔的編號列，右邊露出幾張作品縮圖
    - 一個練習的作品：縮圖格線，下面是遮蔽後的學號
    - 在網站裡看作品：上方一條細列，下面整塊是學生的網頁
+   - 成績公告（kind: "grades"）：細線分隔的成績表，窄螢幕時附註換到第二行
    ========================================================================== */
 
 /* ---------- 作品集首頁：練習分類 ---------- */
@@ -38,6 +39,37 @@ a.cat:hover .cat-peek img { opacity: 1; }
 /* 老師推薦的星號：接在代號後面，只用強調色，不加底色或框 */
 .stars { margin-left: .5em; color: var(--accent); font-family: "Noto Sans TC", system-ui, sans-serif; font-weight: 400; letter-spacing: .08em; }
 .vlabel .stars { font-size: .92em; }
+
+/* ---------- 成績公告（kind: "grades"）：細線分隔的成績表 ---------- */
+.grades-wrap { padding-top: clamp(1rem, 3vw, 2rem); max-width: 60rem; }
+.grades { width: 100%; border-collapse: collapse; }
+.grades th, .grades td { padding: 1rem 1.2rem 1rem 0; border-top: 1px solid var(--line); text-align: left; vertical-align: baseline; font-weight: 400; }
+.grades tbody tr:last-child > * { border-bottom: 1px solid var(--line); }
+.grades thead th { padding-block: 0 .65rem; border-top: 0; font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .12em; color: var(--ink-3); white-space: nowrap; }
+.grades .g-rank { width: 3.6rem; font-family: var(--font-mono); font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.grades tbody .g-rank { font-size: 1.1rem; }
+.grades .is-top .g-rank { color: var(--accent); }
+.grades .is-hidden .g-rank { font-weight: 400; }
+.grades .g-id { width: 1%; } /* 縮到剛好放得下代號，剩下的寬度給附註 */
+.grades tbody .g-id { font-family: var(--font-mono); font-size: .95rem; font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
+.grades .g-score { width: 7rem; padding-right: 2rem; text-align: right; white-space: nowrap; }
+.grades tbody .g-score { font-family: var(--font-mono); font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.grades .is-hidden .g-score { font-size: .95rem; font-weight: 400; color: var(--ink-3); }
+.grades .g-note { padding-right: 0; }
+.grades tbody .g-note { font-size: .95rem; line-height: 1.65; color: var(--ink-2); text-wrap: pretty; }
+/* 畫面上看不到、螢幕閱讀器會念的字 */
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (max-width: 600px) {
+  /* 窄螢幕：每一列排成格線，附註換到第二行、和學號對齊；表格的語意由 works.js 加的 role 保留 */
+  .grades, .grades thead, .grades tbody { display: block; }
+  .grades tr { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; column-gap: .9rem; row-gap: .3rem; align-items: baseline; padding: .9rem 0; border-top: 1px solid var(--line); }
+  .grades thead tr { padding: 0 0 .6rem; border-top: 0; }
+  .grades tbody tr:last-child { border-bottom: 1px solid var(--line); }
+  .grades th, .grades td, .grades thead th, .grades .g-rank, .grades .g-id, .grades .g-score, .grades .g-note,
+  .grades tbody tr:last-child > * { display: block; width: auto; padding: 0; border: 0; }
+  .grades .g-note { grid-column: 2 / -1; }
+  .grades thead .g-note { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+}
 
 /* ---------- 在網站裡看作品 ---------- */
 body.is-viewing { overflow: hidden; }

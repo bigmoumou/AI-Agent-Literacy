@@ -48,6 +48,7 @@ const ctx = { window: {} };
 vm.runInNewContext(fs.readFileSync(dataPath, "utf8"), ctx);
 const WORKS = ctx.window.WORKS || [];
 let cat = WORKS.find((c) => c.slug === slug);
+if (cat && cat.kind === "grades") { console.error(`「${slug}」是成績公告（kind: "grades"），不是作品分類，不能匯入作品；成績直接改 assets/works-data.js`); process.exit(1); }
 if (!cat) {
   if (!title) { console.error(`作品集還沒有「${slug}」這個分類，第一次匯入要加 --title "分類名稱"`); process.exit(1); }
   cat = { slug, title, i18n: { "zh-Hans": { title: "待填" }, en: { title: "待填" }, vi: { title: "待填" } }, items: [] };
@@ -282,7 +283,11 @@ const header = `/* 作品集的資料：練習分類和每件作品。
    - code 是遮蔽後的學號（網址和資料夾名稱），label 是畫面上顯示的樣子；完整學號不放進這個 repo。
    - 每件作品在 works/<分類>/<code>/，縮圖在 works/<分類>/_thumbs/<code>.jpg。
    - stars（可省略，1–3）：老師推薦的星數，手動加；頁面上有星的排在最前面，星多的在前，同星數照原本順序。重新匯入不會清掉。
-   - was（可省略）：代號改過的作品留下舊代號；舊網址 ?s=舊代號 會自動換成新的（資料夾網址另由 _redirects 轉）。 */
+   - was（可省略）：代號改過的作品留下舊代號；舊網址 ?s=舊代號 會自動換成新的（資料夾網址另由 _redirects 轉）。
+   - kind: "grades"（可省略）：成績公告，不是作品，分類頁是一張成績表。items 留空，改放 grades：每一列有 code、label（和作品同一套遮蔽代號）、
+     score（一位小數；60 分以下含 60 寫 null，頁面只顯示「≤60」，真實分數不放進 repo）、note（附註）和 i18n 三種語言的 note；分類另有 lede（頁首說明）。
+     手動維護，tools/add-works.mjs 不會匯入。
+   - 陣列的順序就是作品集首頁的順序（01、02…）。add-works.mjs 新增的分類加在最後，要放最前面就手動搬。 */
 `;
 fs.writeFileSync(dataPath, header + "window.WORKS = " + JSON.stringify(WORKS, null, 2) + ";\n");
 fs.mkdirSync(privDir, { recursive: true });

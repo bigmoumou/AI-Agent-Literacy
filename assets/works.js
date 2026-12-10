@@ -7,6 +7,9 @@
    - 和週次頁同一套樣子：細線分隔、等寬編號、黃色點綴，不用卡片。
    - 作品可以有 stars（1–3，老師推薦）：有星的排在最前面、星多的在前，同星數照 works-data.js 的順序；
      列表、上一位／下一位、首頁的縮圖預覽都用同一個順序。星號接在代號後面。
+   - kind: "grades" 的分類是成績公告，不是作品：分類頁畫一張表（名次、遮蔽後的學號、回合成績、附註），
+     沒有縮圖也不能打開。有分數的照分數排、同分同名次；score 是 null 的（60 分以下不公布）排在最後、
+     照代號排、不給名次，分數只寫「≤60」。
    ========================================================================== */
 (function () {
   "use strict";
@@ -40,16 +43,19 @@
   const catSlug = main.dataset.cat || "";
   const cat = WORKS.find((c) => c.slug === catSlug);
   const catIndex = WORKS.indexOf(cat);
-  const items = cat ? byStars(cat.items) : [];
+  const isGrades = (c) => !!c && c.kind === "grades";
+  const items = cat && !isGrades(cat) ? byStars(cat.items || []) : [];
 
   /* ---------- 作品集首頁：全部練習 ---------- */
   function renderIndex() {
     const rows = WORKS.map((c, i) => {
-      const n = c.items.length;
-      const meta = n ? t("works.count", { n }, `${n} 件作品`) : t("works.empty", null, "作品整理中");
+      const grades = isGrades(c);
+      const n = grades ? (c.grades || []).length : (c.items || []).length;
+      const meta = !n ? t("works.empty", null, "作品整理中")
+        : grades ? t("works.gradesCount", { n }, `${n} 位同學的成績`) : t("works.count", { n }, `${n} 件作品`);
       const wk = c.week ? t("week.n", { n: c.week }, `Week ${c.week}`) : "";
       const metaLine = wk ? t("fmt.dot", { a: meta, b: wk }, `${meta}・${wk}`) : meta;
-      const peek = byStars(c.items).slice(0, 4).map((it) => `<img src="${esc(c.slug)}/_thumbs/${esc(it.code)}.jpg" alt="" loading="lazy">`).join("");
+      const peek = grades ? "" : byStars(c.items || []).slice(0, 4).map((it) => `<img src="${esc(c.slug)}/_thumbs/${esc(it.code)}.jpg" alt="" loading="lazy">`).join("");
       const inner = `<span class="cat-n">${pad(i + 1)}</span>` +
         `<span class="cat-text"><span class="cat-t">${esc(pick(c, "title"))}</span><span class="cat-m">${esc(metaLine)}</span></span>` +
         (peek ? `<span class="cat-peek" aria-hidden="true">${peek}</span>` : "");
@@ -75,11 +81,56 @@
       `<p class="lede">${esc(n ? t("works.listLede", { n }, `${n} 件作品`) : t("works.none", null, ""))}</p></div>` +
       (n ? `<ol class="shots">${shots}</ol>` : "") +
       `<nav class="pager"><a href="../">← ${esc(t("works.title", null, "作品集"))}</a><span></span></nav>`;
-    // 分類頁的標題由這裡決定（換語言時 assets/i18n.js 不要把它蓋回「作品集」）
+    setListTitle();
+  }
+
+  // 分類頁的標題由這裡決定（換語言時 assets/i18n.js 不要把它蓋回「作品集」）
+  function setListTitle() {
     const titleEl = document.querySelector("title[data-ui]");
     if (titleEl) titleEl.removeAttribute("data-ui");
     listTitle = `${pick(cat, "title")}｜${t("works.title", null, "作品集")}｜AI Agent Literacy`;
     if (!document.body.classList.contains("is-viewing")) document.title = listTitle;
+  }
+
+  /* ---------- 成績公告（kind: "grades"）：一張成績表 ---------- */
+  // 有分數的照分數排、同分同名次；60 分以下（score 是 null）排在最後、照代號排，不透露彼此的高低
+  function gradeRows() {
+    const all = cat.grades || [];
+    const shown = (g) => typeof g.score === "number" && g.score > 60;
+    const tenth = (g) => Math.round(g.score * 10);
+    const scored = all.filter(shown).sort((a, b) => tenth(b) - tenth(a));
+    const hidden = all.filter((g) => !shown(g)).sort((a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
+    let rank = 0;
+    return scored.map((g, i) => {
+      if (!i || tenth(g) < tenth(scored[i - 1])) rank = i + 1;
+      return { g, rank };
+    }).concat(hidden.map((g) => ({ g, rank: 0 })));
+  }
+  function renderGrades() {
+    const rows = gradeRows();
+    const kicker = `${t("works.kicker", null, "作品集")} ／ ${pad(catIndex + 1)}`;
+    const hiddenTxt = t("works.hidden", null, "≤60");
+    const hiddenLabel = t("works.hiddenLabel", null, "60 分以下，不公布");
+    const th = (cls, key, zh) => `<th class="${cls}" role="columnheader" scope="col">${esc(t(key, null, zh))}</th>`;
+    const body = rows.map(({ g, rank }) =>
+      `<tr role="row"${rank ? (rank <= 3 ? ' class="is-top"' : "") : ' class="is-hidden"'}>` +
+      `<td class="g-rank" role="cell">${rank || '<span aria-hidden="true">–</span>'}</td>` +
+      `<th class="g-id" role="rowheader" scope="row">${esc(g.label)}</th>` +
+      `<td class="g-score" role="cell">${rank ? esc(g.score.toFixed(1))
+        : `<span aria-hidden="true" title="${esc(hiddenLabel)}">${esc(hiddenTxt)}</span><span class="vh">${esc(hiddenLabel)}</span>`}</td>` +
+      `<td class="g-note" role="cell">${esc(pick(g, "note") || "")}</td></tr>`).join("");
+    main.innerHTML =
+      `<div class="head"><p class="kicker"><span class="dot" aria-hidden="true"></span>${esc(kicker)}</p>` +
+      `<h1 id="grades-title">${esc(pick(cat, "title"))}</h1>` +
+      `<p class="lede">${esc(pick(cat, "lede") || "")}</p></div>` +
+      (rows.length
+        ? `<div class="grades-wrap"><table class="grades" role="table" aria-labelledby="grades-title">` +
+          `<thead role="rowgroup"><tr role="row">${th("g-rank", "works.colRank", "名次")}${th("g-id", "works.colId", "學號")}` +
+          `${th("g-score", "works.colScore", "回合成績")}${th("g-note", "works.colNote", "附註")}</tr></thead>` +
+          `<tbody role="rowgroup">${body}</tbody></table></div>`
+        : `<p class="works-none">${esc(t("works.none", null, ""))}</p>`) +
+      `<nav class="pager"><a href="../">← ${esc(t("works.title", null, "作品集"))}</a><span></span></nav>`;
+    setListTitle();
   }
 
   /* ---------- 在網站裡看一件作品 ---------- */
@@ -178,12 +229,13 @@
 
   function render() {
     if (!cat) return renderIndex();
+    if (isGrades(cat)) return renderGrades();
     renderList();
     show(resolveCode(codeFromUrl()));
   }
 
   render();
-  if (cat) {
+  if (cat && !isGrades(cat)) {
     main.addEventListener("click", (e) => {
       const a = e.target.closest("a.shot");
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;

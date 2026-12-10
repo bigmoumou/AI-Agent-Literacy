@@ -17,7 +17,9 @@
 //   9. 提醒：weeks/ 裡不該有 mp4（只放 HLS）、頁面裡還有「待填」、總容量接近 GitHub Pages 的 1 GB
 //  10. 作品集：assets/works-data.js 的每個分類都有頁面和三種語言的標題；每件作品都有資料夾（index.html）
 //      和縮圖，stars 若有寫要是 1–3 的整數；代號是遮蔽過的（有 x）；works/<分類>/ 裡沒有沒登記的資料夾。學生的網頁不套用 2、3、8 的規定，
-//      只檢查檔案大小，找不到的本機檔案列成提醒
+//      只檢查檔案大小，找不到的本機檔案列成提醒。成績公告（kind: "grades"）沒有作品：檢查四種語言的 lede，
+//      每一列的代號遮蔽過、不重複，score 是 null（60 分以下不公布）或大於 60 的數字，附註四種語言都有。
+//      works-data.js 裡出現完整學號（8 碼數字加 1 個英文字母）就報錯
 //  11. 提醒：英文練習電腦（lab/<os>/js/en/，tools/lab-en 生成）的 SOURCES.json 和現在的中文檔對不上，表示改了中文檔卻沒重建英文層
 import fs from "node:fs";
 import path from "node:path";
@@ -220,6 +222,31 @@ if (fs.existsSync(worksDataPath)) {
       const v = c.i18n && c.i18n[l] && c.i18n[l].title;
       if (!v || !String(v).trim() || String(v).includes("待填")) error(`assets/works-data.js 的 ${c.slug} 少了 ${l} 的 title（寫在 i18n["${l}"]）`);
     }
+    // 成績公告：沒有作品資料夾和縮圖，只檢查每一列
+    if (c.kind === "grades") {
+      const has = (v) => v != null && String(v).trim() !== "" && !String(v).includes("待填");
+      if ((c.items || []).length) error(`作品集 ${c.slug} 是成績公告（kind: "grades"），items 要是空的`);
+      if (!has(c.lede)) error(`assets/works-data.js 的 ${c.slug} 少了 lede（頁首說明）`);
+      for (const l of LANGS.slice(1)) {
+        if (!has(c.i18n && c.i18n[l] && c.i18n[l].lede)) error(`assets/works-data.js 的 ${c.slug} 少了 ${l} 的 lede（寫在 i18n["${l}"]）`);
+      }
+      if (!(c.grades || []).length) warn(`作品集 ${c.slug}：成績公告還沒有任何一列`);
+      const seen = new Set();
+      for (const g of c.grades || []) {
+        const who = `作品集 ${c.slug} 的 ${g.code}`;
+        if (!/x/.test(g.code || "") || !/•/.test(g.label || "")) error(`${who}：code、label 要是遮蔽後的學號（像 41xxxx123、41••••123）`);
+        if (seen.has(g.code)) error(`${who}：代號重複`);
+        seen.add(g.code);
+        if (g.score !== null && !(typeof g.score === "number" && g.score > 60 && g.score <= 100)) {
+          error(`${who}：score 要是大於 60、不超過 100 的數字；60 分以下（含 60）不公布，寫 null（現在是 ${JSON.stringify(g.score)}）`);
+        }
+        if (!has(g.note)) error(`${who}：少了 note（附註）`);
+        for (const l of LANGS.slice(1)) {
+          if (!has(g.i18n && g.i18n[l] && g.i18n[l].note)) error(`${who}：少了 ${l} 的 note（寫在 i18n["${l}"]）`);
+        }
+      }
+      continue;
+    }
     const codes = new Set();
     for (const it of c.items || []) {
       codes.add(it.code);
@@ -234,6 +261,9 @@ if (fs.existsSync(worksDataPath)) {
       }
     }
   }
+  // 完整學號不能放進這個公開的 repo：works-data.js 只放遮蔽後的代號
+  const fullIds = fs.readFileSync(worksDataPath, "utf8").match(/(?<![0-9A-Za-z])\d{8}[A-Za-z](?![0-9A-Za-z])/g) || [];
+  for (const id of new Set(fullIds)) error(`assets/works-data.js 出現完整學號（${id.slice(0, 2)}…${id.slice(-3)}）：只放遮蔽後的代號`);
   for (const f of published.filter((p) => isStudent(p) && p.endsWith(".html"))) {
     const html = fs.readFileSync(f, "utf8");
     for (const m of html.matchAll(/\s(?:href|src)\s*=\s*["']([^"']+)["']/gi)) {
